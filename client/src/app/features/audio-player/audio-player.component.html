@@ -1,0 +1,107 @@
+<section class="audio-player fade-in">
+  <div class="player-container">
+    <div class="player-header">
+      <h1>{{ story?.title }}</h1>
+      <p class="author">by {{ story?.author }}</p>
+    </div>
+
+    <div class="player-main">
+      <div class="episode-art">
+        <div class="art-placeholder">🎧</div>
+        <div class="episode-info">
+          <h3>{{ story?.chapters?.[currentEpisode]?.title || 'Episode ' + (currentEpisode + 1) }}</h3>
+          <p>Episode {{ currentEpisode + 1 }} of {{ story?.chapters?.length || 0 }}</p>
+        </div>
+      </div>
+
+      <audio 
+        #audioRef
+        preload="metadata"
+        (loadedmetadata)="onLoadedMetadata()"
+        (canplay)="onCanPlay()"
+        (timeupdate)="onTimeUpdate()"
+        (ended)="onEnded()"
+        (error)="onError()"
+        (play)="isPlaying = true"
+        (pause)="isPlaying = false"
+      ></audio>
+
+      <div class="progress-section" *ngIf="episodeLocked">
+        <div class="time-labels" style="justify-content:center">
+          <span *ngIf="episodeLockReason === 'followers'">Follow this author to listen.</span>
+          <span *ngIf="episodeLockReason === 'paid'">Unlock for {{ episodeCost }} coins.</span>
+        </div>
+        <div class="controls">
+          <button class="control-btn play-btn" *ngIf="episodeLockReason === 'followers'" (click)="followAuthor()">Follow</button>
+          <button class="control-btn play-btn" *ngIf="episodeLockReason === 'paid' && hasEnoughCoins" (click)="unlockEpisode()">Unlock</button>
+          <button class="control-btn play-btn" *ngIf="episodeLockReason === 'paid' && !hasEnoughCoins" disabled>Not enough coins</button>
+        </div>
+      </div>
+
+      <div class="progress-section" *ngIf="!episodeLocked">
+        <div class="progress-bar" (click)="seek($event)">
+          <div class="progress-fill" [style.width.%]="progress"></div>
+        </div>
+        <div class="time-labels">
+          <span>{{ formatTime(currentTime) }}</span>
+          <span>{{ formatTime(duration) }}</span>
+        </div>
+      </div>
+
+      <div class="controls" *ngIf="!episodeLocked">
+        <button class="control-btn" [disabled]="currentEpisode === 0" (click)="currentEpisode > 0 && selectEpisode(currentEpisode - 1)">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button class="control-btn play-btn" (click)="toggle()" [disabled]="audioLoading && !isPlaying">
+          <svg *ngIf="audioLoading && !isPlaying" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 4V2A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8z"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/></path></svg>
+          <svg *ngIf="!audioLoading && !isPlaying" viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M8 5v14l11-7z"/></svg>
+          <svg *ngIf="isPlaying" viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button class="control-btn" [disabled]="currentEpisode >= (story?.chapters?.length || 0) - 1" (click)="currentEpisode < (story?.chapters?.length || 0) - 1 && selectEpisode(currentEpisode + 1)">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>
+        </button>
+      </div>
+
+      <div class="episode-actions" *ngIf="!episodeLocked">
+        <button class="episode-action-btn" [class.active]="chapterMarks.liked" [disabled]="!canUseChapterMarks || chapterMarksLoading" (click)="toggleChapterLike()">
+          <span>♥</span>
+          <span>{{ chapterMarks.likeCount }} Like{{ chapterMarks.likeCount === 1 ? '' : 's' }}</span>
+        </button>
+        <button class="episode-action-btn" [class.active]="chapterMarks.bookmarked" [disabled]="!canUseChapterMarks || chapterMarksLoading" (click)="toggleChapterBookmark()">
+          <span>🔖</span>
+          <span>{{ chapterMarks.bookmarkCount }} Bookmark{{ chapterMarks.bookmarkCount === 1 ? '' : 's' }}</span>
+        </button>
+      </div>
+
+      <div class="speed-controls">
+        <span class="speed-label">Speed:</span>
+        <button class="speed-btn" [class.active]="speed === 0.75" (click)="setSpeed(0.75)">0.75x</button>
+        <button class="speed-btn" [class.active]="speed === 1" (click)="setSpeed(1)">1x</button>
+        <button class="speed-btn" [class.active]="speed === 1.25" (click)="setSpeed(1.25)">1.25x</button>
+        <button class="speed-btn" [class.active]="speed === 1.5" (click)="setSpeed(1.5)">1.5x</button>
+        <button class="speed-btn" [class.active]="speed === 2" (click)="setSpeed(2)">2x</button>
+      </div>
+    </div>
+
+    <div class="episodes-section">
+      <h2>Episodes</h2>
+      <div class="episodes-list">
+        <div 
+          class="episode-item" 
+          *ngFor="let chapter of story?.chapters; let i = index"
+          [class.active]="i === currentEpisode"
+          (click)="selectEpisode(i)"
+        >
+          <div class="episode-number">{{ i + 1 }}</div>
+          <div class="episode-details">
+            <h4>{{ chapter.title }}</h4>
+          </div>
+          <div class="episode-icon">
+            <span *ngIf="i === currentEpisode && isPlaying">🔊</span>
+            <span *ngIf="i === currentEpisode && !isPlaying">⏸</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

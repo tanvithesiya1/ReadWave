@@ -1,0 +1,11 @@
+<div class="modal-backdrop" *ngIf="visible">
+  <section class="glass-card modal-card">
+    <h3>{{ title }}</h3>
+    <p *ngIf="message">{{ message }}</p>
+    <ng-content></ng-content>
+    <div class="actions">
+      <button class="outline" (click)="closed.emit()">{{ cancelLabel }}</button>
+      <button [disabled]="confirmDisabled" (click)="confirmed.emit()">{{ confirmLabel }}</button>
+    </div>
+  </section>
+</div>

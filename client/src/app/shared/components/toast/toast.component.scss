@@ -1,0 +1,26 @@
+﻿.toast-stack {
+  position: fixed;
+  top: 5.5rem;
+  right: 1rem;
+  z-index: 220;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.toast {
+  min-width: 240px;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(30, 41, 59, 0.95);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.success {
+  border-color: rgba(34, 197, 94, 0.6);
+}
+
+.error {
+  border-color: rgba(239, 68, 68, 0.65);
+}

@@ -1,0 +1,15 @@
+{
+  "name": "readwave",
+  "version": "1.0.0",
+  "scripts": {
+    "predev": "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"$ports = 5000,4200; $procIds = @(); foreach ($port in $ports) { $lines = netstat -ano | Select-String -Pattern (':'+$port+'\\s+.*LISTENING\\s+(\\d+)$'); foreach ($line in $lines) { $m = [regex]::Match($line.ToString(), '(\\d+)$'); if ($m.Success) { $procIds += [int]$m.Groups[1].Value } } }; $procIds = $procIds | Sort-Object -Unique; foreach ($procId in $procIds) { Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue }; exit 0\"",
+    "dev": "concurrently --raw --prefix-colors cyan,green --names API,WEB \"cd server && npm run dev\" \"cd client && npx ng serve\"",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npx ng serve",
+    "install-all": "cd server && npm install && cd ../client && npm install",
+    "seed": "cd server && npm run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

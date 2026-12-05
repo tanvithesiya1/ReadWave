@@ -1,0 +1,20 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 960'>
+  <defs>
+    <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#F72585'/>
+      <stop offset='55%' stop-color='#7209B7'/>
+      <stop offset='100%' stop-color='#3A0CA3'/>
+    </linearGradient>
+    <linearGradient id='shade' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='rgba(12, 20, 38, 0)'/>
+      <stop offset='100%' stop-color='rgba(12, 20, 38, 0.75)'/>
+    </linearGradient>
+  </defs>
+  <rect width='640' height='960' fill='url(#g)'/>
+  <circle cx='530' cy='160' r='170' fill='rgba(255,255,255,0.22)'/>
+  <circle cx='130' cy='820' r='180' fill='rgba(10,15,30,0.22)'/>
+  <path d='M0 590 C160 540 290 720 640 600 L640 960 L0 960 Z' fill='rgba(255,255,255,0.12)'/>
+  <rect y='0' width='640' height='960' fill='url(#shade)'/>
+  <text x='56' y='845' fill='rgba(255,255,255,0.92)' font-family='Sora, Arial, sans-serif' font-size='56' font-weight='700'>ReadWave</text>
+  <text x='56' y='895' fill='rgba(255,255,255,0.8)' font-family='Nunito Sans, Arial, sans-serif' font-size='28'>Story Cover 3</text>
+</svg>

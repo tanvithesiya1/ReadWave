@@ -1,0 +1,70 @@
+<section class="hero">
+  <div class="hero__backdrop">
+    <div class="hero__gradient hero__gradient--one"></div>
+    <div class="hero__gradient hero__gradient--two"></div>
+    <div class="hero__grid"></div>
+    <div class="hero__collage" *ngIf="collageCovers.length">
+      <span
+        class="hero__cover"
+        *ngFor="let cover of collageCovers"
+        [style.background-image]="'url(' + cover + ')'"
+      ></span>
+    </div>
+  </div>
+
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <span class="hero__eyebrow">ReadWave Originals</span>
+      <h1>Dive into Stories that Feel Real</h1>
+      <p class="hero__sub">Novels, Chat Stories, and Audiobooks - all in one place.</p>
+
+      <div class="hero__actions">
+        <a class="hero__primary" routerLink="/register">Start Reading</a>
+        <a class="hero__secondary" routerLink="/login">Explore Stories</a>
+      </div>
+
+      <div class="hero__microcopy">
+        <span>Bingeable discovery</span>
+        <span>Atmospheric reading</span>
+        <span>Smart recommendations</span>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <article class="hero-spotlight" *ngIf="heroStory && heroCover">
+        <div class="hero-spotlight__cover" [style.background-image]="'url(' + heroCover + ')'">
+          <div class="hero-spotlight__overlay"></div>
+          <div class="hero-spotlight__pill">Featured tonight</div>
+          <div class="hero-spotlight__body">
+            <span>{{ heroStory.type | titlecase }}</span>
+            <h2>{{ heroStory.title }}</h2>
+            <p>{{ heroStory.description }}</p>
+          </div>
+        </div>
+        <div class="hero-spotlight__footer">
+          <div>
+            <strong>{{ heroStory.genre || 'Storyworld' }}</strong>
+            <span>{{ heroStory.author }}</span>
+          </div>
+          <div class="hero-spotlight__stats">
+            <span>{{ heroStory.rating || 4.9 | number:'1.1-1' }}</span>
+            <span>{{ heroStory.views || 0 }} reads</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="hero__floaters">
+        <article
+          class="hero-floater"
+          *ngFor="let card of floatingCards"
+          [class.hero-floater--purple]="card.tone === 'purple'"
+          [class.hero-floater--teal]="card.tone === 'teal'"
+        >
+          <span>{{ card.label }}</span>
+          <strong>{{ card.title }}</strong>
+          <p>{{ card.meta }}</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>

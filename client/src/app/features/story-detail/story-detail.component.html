@@ -1,0 +1,335 @@
+﻿<div *ngIf="loadError" style="padding:3rem;text-align:center;color:#a0a0a0">
+  Story not found or failed to load.
+  <br/><br/>
+  <a routerLink="/discover" style="color:#60a5fa">← Back to Discover</a>
+</div>
+
+<section class="story-detail fade-in" *ngIf="story as s">
+  <div class="detail-hero">
+    <div class="hero-backdrop" [style.background-image]="coverStyle"></div>
+    <div class="hero-overlay">
+      <div class="hero-poster" [style.background-image]="posterStyle"></div>
+      <div class="hero-info">
+        <span class="badge">{{ s.type }}</span>
+        <h1>{{ s.title }}</h1>
+        <div class="meta">
+          <a class="meta-link" [routerLink]="authorLink(s.author)">{{ s.author }}</a>
+          <span>•</span>
+          <a class="meta-link" [routerLink]="genreLink(s.genre)">{{ s.genre }}</a>
+          <span>•</span>
+          <span>{{ s.chapters?.length || 0 }} chapters</span>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+              <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+            </svg>
+            <span>{{ s.views || 0 }}</span>
+          </div>
+          <div class="stat">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+            </svg>
+            <span>{{ totalLikes }}</span>
+          </div>
+          <div class="stat">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+            </svg>
+            <span>{{ popularityScore }}</span>
+          </div>
+          <div class="stat" *ngIf="s.rating">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            <span>{{ s.rating.toFixed(1) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-content">
+    <div class="main-content">
+      <div class="content-card">
+        <h2>About this story</h2>
+        <p>{{ s.description }}</p>
+        <div class="tags">
+          <a class="tag" [routerLink]="genreLink(s.genre)">{{ s.genre }}</a>
+          <a class="tag" *ngFor="let tag of s.tags" [routerLink]="genreLink(tag)">{{ tag }}</a>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h2>Chapters</h2>
+        <div class="chapter-list">
+          <div
+            class="chapter-item"
+            *ngFor="let chapter of s.chapters; let i = index"
+            [class.chapter-item--followers]="chapter.accessType === 'followers'"
+            [class.chapter-item--paid]="chapter.accessType === 'paid'"
+            [class.chapter-item--locked]="!chapter.isAccessible"
+            (click)="startReading(i)"
+          >
+            <div class="chapter-number">{{ i + 1 }}</div>
+            <div class="chapter-info">
+              <h4>{{ chapter.title }}</h4>
+              <div class="chapter-meta">
+                <span class="badge" [ngClass]="chapterAccessClass(chapter)">{{ chapterAccessLabel(chapter) }}</span>
+                <span class="chapter-lock" *ngIf="!chapter.isAccessible">
+                  {{ chapter.lockedReason === 'followers' ? 'Follow to read' : 'Unlock to read' }}
+                </span>
+              </div>
+              <div class="chapter-preview-shell">
+                <p class="chapter-preview" [class.chapter-preview--locked]="!chapter.isAccessible">
+                  {{ chapterPreview(chapter) }}
+                </p>
+                <div class="chapter-preview-overlay" *ngIf="!chapter.isAccessible">
+                  <span class="chapter-preview-overlay__icon">🔒</span>
+                  <span class="chapter-preview-overlay__text">
+                    {{ chapter.lockedReason === 'followers' ? 'Follow to read' : 'Unlock now' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="chapter-actions">
+              <button
+                *ngIf="chapter.accessType === 'followers' && !chapter.isAccessible"
+                class="mini-action"
+                type="button"
+                (click)="$event.stopPropagation(); followAuthor()"
+              >
+                {{ isFollowing ? 'Following' : 'Follow' }}
+              </button>
+              <button
+                *ngIf="chapter.accessType === 'paid' && !chapter.isAccessible"
+                class="mini-action premium"
+                type="button"
+                (click)="$event.stopPropagation(); startReading(i)"
+              >
+                Unlock
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h2>Comments ({{ comments.length }})</h2>
+        <div class="comment-form">
+          <input class="comment-form__input" [(ngModel)]="commentText" placeholder="Share your thoughts..." />
+          <button class="comment-form__button" (click)="addComment()" [disabled]="!commentText.trim()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+            </svg>
+            Post
+          </button>
+        </div>
+        <div class="comments-list">
+          <ng-container
+            *ngTemplateOutlet="commentThread; context: { $implicit: comments, level: 0 }"
+          ></ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="action-card">
+        <button class="btn-primary" (click)="startReading()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+          </svg>
+          Start Reading
+        </button>
+        <button class="btn-secondary" (click)="toggleLike()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+          </svg>
+          {{ storyLikeCount }} Story Likes
+        </button>
+        <button class="btn-secondary" (click)="toggleBookmark()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/>
+          </svg>
+          Bookmark
+        </button>
+        <button class="btn-secondary" *ngIf="s.createdBy" (click)="followAuthor()">
+          {{ isFollowing ? 'Following Author' : 'Follow Author' }}
+        </button>
+      </div>
+
+      <div class="info-card">
+        <h3>Rate Story</h3>
+        <div class="rating-card">
+          <div class="rating-card__summary">
+            <span class="rating-card__score">{{ (s.rating || 0).toFixed(1) }}</span>
+            <span class="rating-card__meta">{{ s.totalRatings || 0 }} ratings</span>
+          </div>
+
+          <div class="rating-stars" (mouseleave)="clearRatingHover()">
+            <button
+              *ngFor="let star of ratingOptions"
+              type="button"
+              class="rating-stars__star"
+              [class.is-active]="star <= displayedRating"
+              [attr.aria-label]="'Rate ' + star + ' stars'"
+              (mouseenter)="setRatingHover(star)"
+              (focus)="setRatingHover(star)"
+              (blur)="clearRatingHover()"
+              (click)="selectRating(star)"
+            >
+              ★
+            </button>
+          </div>
+
+          <p class="rating-card__hint">
+            {{ selectedRating ? ('Your selection: ' + selectedRating + ' / 5') : 'Choose a rating from 1 to 5 stars' }}
+          </p>
+
+          <button
+            class="btn-primary rating-card__submit"
+            type="button"
+            [disabled]="!selectedRating || isSubmittingRating"
+            (click)="submitRating()"
+          >
+            {{ isSubmittingRating ? 'Submitting...' : 'Submit Rating' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Story Info</h3>
+        <div class="info-item">
+          <span class="info-label">Status</span>
+          <span class="badge">{{ s.status || 'ongoing' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Type</span>
+          <span>{{ s.type }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Story Likes</span>
+          <span>{{ storyLikeCount }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Chapter Likes</span>
+          <span>{{ chapterLikeCount }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Total Likes</span>
+          <span>{{ totalLikes }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Rating</span>
+          <span>{{ (s.rating || 0).toFixed(1) }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Total Ratings</span>
+          <span>{{ s.totalRatings || 0 }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Genre</span>
+          <a class="meta-link" [routerLink]="genreLink(s.genre)">{{ s.genre }}</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Author</span>
+          <a class="meta-link" [routerLink]="authorLink(s.author)">{{ s.author }}</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Followers</span>
+          <span>{{ s.viewerContext?.followersCount || 0 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #commentThread let-items let-level="level">
+  <div
+    class="comment"
+    *ngFor="let comment of items; trackBy: commentTrackBy"
+    [class.comment--reply]="level > 0"
+  >
+    <div class="comment-avatar" [class.has-photo]="!!commentPhotoUrl(comment.user.photo)">
+      <img
+        *ngIf="commentPhotoUrl(comment.user.photo)"
+        [src]="commentPhotoUrl(comment.user.photo)"
+        [alt]="comment.user.name"
+      />
+      <span *ngIf="!commentPhotoUrl(comment.user.photo)">{{ commentInitial(comment.user.name) }}</span>
+    </div>
+    <div class="comment-content">
+      <div class="comment-header">
+        <div class="comment-header__identity">
+          <strong>{{ comment.user.name }}</strong>
+          <span class="comment-badge" *ngIf="isStoryAuthorComment(comment)">Author</span>
+          <span class="comment-date">{{ comment.createdAt | date:'short' }}</span>
+        </div>
+      </div>
+      <p>{{ comment.content }}</p>
+      <div class="comment-actions">
+        <button
+          class="comment-action"
+          [class.comment-action--active]="comment.likedByViewer"
+          type="button"
+          (click)="toggleCommentLike(comment)"
+        >
+          {{ comment.likedByViewer ? 'Liked' : 'Like' }} <span>{{ comment.likeCount }}</span>
+        </button>
+        <button
+          class="comment-action"
+          [class.comment-action--active]="isReplyingTo(comment._id)"
+          type="button"
+          (click)="toggleReplyBox(comment._id)"
+        >
+          Reply <span *ngIf="nestedReplyCount(comment)">{{ nestedReplyCount(comment) }}</span>
+        </button>
+      </div>
+
+      <div class="comment-reply-box" *ngIf="isReplyingTo(comment._id)">
+        <input
+          class="comment-form__input comment-form__input--reply"
+          [(ngModel)]="replyDrafts[comment._id]"
+          placeholder="Write a reply..."
+        />
+        <button
+          class="comment-form__button comment-form__button--reply"
+          type="button"
+          (click)="submitReply(comment)"
+          [disabled]="!(replyDrafts[comment._id] || '').trim()"
+        >
+          Reply
+        </button>
+      </div>
+
+      <div class="comment-replies" *ngIf="comment.replies?.length">
+        <ng-container
+          *ngTemplateOutlet="commentThread; context: { $implicit: comment.replies, level: level + 1 }"
+        ></ng-container>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<app-modal
+  [visible]="showUnlockModal"
+  title="Premium Chapter 🔒"
+  [confirmLabel]="unlockButtonLabel"
+  cancelLabel="Cancel"
+  [confirmDisabled]="!hasEnoughCoins || isUnlocking"
+  (closed)="closeUnlockModal()"
+  (confirmed)="confirmUnlock()"
+>
+  <div class="premium-modal" *ngIf="pendingChapter">
+    <div class="premium-modal__chapter">{{ pendingChapter.title }}</div>
+    <div class="premium-modal__author">by {{ story?.author }}</div>
+    <div class="premium-modal__price">Unlock for {{ pendingChapter.coinCost || 0 }} coins</div>
+    <div class="premium-modal__balance">Your balance: {{ auth.currentUser()?.coins || 0 }} coins</div>
+  </div>
+  <div *ngIf="pendingChapter && !hasEnoughCoins" class="premium-modal__warning">
+    Not enough coins
+    <div class="premium-modal__earn">Earn Coins from your daily login reward.</div>
+    <button type="button" class="mini-action" style="margin-top:0.75rem" (click)="goToProfile()">Earn Coins</button>
+  </div>
+</app-modal>

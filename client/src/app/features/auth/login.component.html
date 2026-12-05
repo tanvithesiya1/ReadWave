@@ -1,0 +1,56 @@
+<section class="auth-shell">
+
+  <!-- Right: Form (rendered second) -->
+  <div class="auth-panel">
+    <a class="auth-logo" routerLink="/">
+      <div class="auth-logo__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4.75 5.5c0-1.243 1.007-2.25 2.25-2.25h4.6c1.034 0 2.006.501 2.607 1.345l.293.412.293-.412A3.2 3.2 0 0 1 17.4 3.25H18a2.25 2.25 0 0 1 2.25 2.25v12.25a.75.75 0 0 1-1.154.634 3.84 3.84 0 0 0-2.016-.574H17.4c-.928 0-1.8.45-2.34 1.21l-.45.631a.75.75 0 0 1-1.22 0l-.45-.632a2.86 2.86 0 0 0-2.34-1.209H7.92a3.84 3.84 0 0 0-2.016.574.75.75 0 0 1-1.154-.634V5.5Z" fill="white"/>
+          <path d="M12 5.3v12.9" stroke="rgba(37,99,235,0.3)" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="auth-logo__name">ReadWave</span>
+    </a>
+
+    <div class="auth-heading">
+      <span class="auth-heading__eyebrow">Welcome back</span>
+      <h1>Sign in to ReadWave</h1>
+      <p>Continue your reading journey where you left off.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="auth-field">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="you@example.com" />
+        <small *ngIf="form.controls.email.touched && form.controls.email.invalid">Valid email is required.</small>
+      </div>
+
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" formControlName="password" placeholder="Enter your password" />
+        <small *ngIf="form.controls.password.touched && form.controls.password.invalid">Min 6 characters required.</small>
+      </div>
+
+      <button type="submit" class="auth-submit-btn">Sign In</button>
+    </form>
+
+    <span class="auth-switch">
+      Don't have an account?
+      <a routerLink="/register">Create one</a>
+    </span>
+  </div>
+
+  <!-- Left: Mosaic (rendered first) -->
+  <div class="auth-mosaic">
+    <div class="auth-mosaic__grid">
+      <div class="auth-mosaic__tile" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12]"></div>
+    </div>
+    <div class="auth-mosaic__overlay"></div>
+    <div class="auth-mosaic__tagline">
+      <h2>Stories that move you.</h2>
+      <p>Read novels, chat stories, and audiobooks - all in one place.</p>
+
+    </div>
+  </div>
+
+</section>

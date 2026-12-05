@@ -1,0 +1,137 @@
+<section class="dashboard fade-in">
+
+  <section class="section" *ngIf="recommended.length">
+    <div class="section-header">
+      <h2>Recommended For You</h2>
+      <span class="badge">Based on your reading</span>
+    </div>
+    <div class="grid-4">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of recommended">
+        <div class="card-image" [style.background-image]="coverBackground(story)">
+          <span class="card-type-badge">{{ storyTypeLabel(story.type) }}</span>
+        </div>
+        <div class="card-content">
+          <span class="card-type">{{ story.genre }}</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+          <div class="card-stats">
+            <span>{{ totalReads(story) }} reads</span>
+            <span>{{ totalLikes(story) }} ♥</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section rec-empty" *ngIf="!recommended.length && !loading.loading()">
+    <div class="empty-rec">
+      <svg width="40" height="40" viewBox="0 0 20 20" fill="currentColor" class="empty-rec-icon">
+        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+      </svg>
+      <p>Start reading to get personalised recommendations</p>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="continueReading.length">
+    <div class="section-header"><h2>Continue Reading</h2></div>
+    <app-skeleton *ngIf="loading.loading()"></app-skeleton>
+    <div class="grid-3" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card-horizontal" *ngFor="let story of continueReading">
+        <div class="card-image-sm" [style.background-image]="coverBackground(story)"></div>
+        <div class="card-content-sm">
+          <span class="card-type">{{ story.genre }}</span>
+          <h3 class="card-title-sm">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+          <div class="progress-bar"><div class="progress-fill" [style.width.%]="readingProgress(story._id)"></div></div>
+          <span class="progress-text">{{ readingProgress(story._id) }}% complete</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="trending.length">
+    <div class="section-header">
+      <h2>Trending Now</h2>
+      <span class="badge">{{ trending.length }} stories</span>
+    </div>
+    <app-skeleton *ngIf="loading.loading()"></app-skeleton>
+    <div class="grid-4" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of trending; let i = index">
+        <div class="card-image" [style.background-image]="coverBackground(story)">
+          <div class="card-badge">#{{ i + 1 }}</div>
+        </div>
+        <div class="card-content">
+          <span class="card-type">{{ storyTypeLabel(story.type) }}</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+          <div class="card-stats">
+            <span>{{ totalReads(story) }}</span>
+            <span>{{ totalLikes(story) }} ♥</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="novels.length">
+    <div class="section-header"><h2>Novels</h2><span class="badge">{{ novels.length }}</span></div>
+    <div class="grid-4" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of novels">
+        <div class="card-image" [style.background-image]="coverBackground(story)"></div>
+        <div class="card-content">
+          <span class="card-type">Novel</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="chatStories.length">
+    <div class="section-header"><h2>Chat Stories</h2><span class="badge">{{ chatStories.length }}</span></div>
+    <div class="grid-4" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of chatStories">
+        <div class="card-image" [style.background-image]="coverBackground(story)"></div>
+        <div class="card-content">
+          <span class="card-type">Chat Story</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="audioStories.length">
+    <div class="section-header"><h2>Audiobooks</h2><span class="badge">{{ audioStories.length }}</span></div>
+    <div class="grid-4" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of audioStories">
+        <div class="card-image" [style.background-image]="coverBackground(story)"></div>
+        <div class="card-content">
+          <span class="card-type">Audio</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>All Stories</h2>
+      <span class="badge">{{ stories.length }} available</span>
+    </div>
+    <app-skeleton *ngIf="loading.loading()"></app-skeleton>
+    <div class="grid-4" *ngIf="!loading.loading()">
+      <a [routerLink]="['/stories', story._id]" class="card" *ngFor="let story of stories">
+        <div class="card-image" [style.background-image]="coverBackground(story)"></div>
+        <div class="card-content">
+          <span class="card-type">{{ storyTypeLabel(story.type) }}</span>
+          <h3 class="card-title">{{ story.title }}</h3>
+          <p class="card-author">{{ story.author }} · {{ story.genre }}</p>
+          <p class="card-desc">{{ story.description }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</section>

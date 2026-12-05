@@ -1,0 +1,196 @@
+<div class="landing-page">
+  <header class="landing-nav">
+    <div class="landing-nav__inner">
+      <a class="landing-brand" routerLink="/">
+        <span class="landing-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4.75 5.5c0-1.243 1.007-2.25 2.25-2.25h4.6c1.034 0 2.006.501 2.607 1.345l.293.412.293-.412A3.2 3.2 0 0 1 17.4 3.25H18a2.25 2.25 0 0 1 2.25 2.25v12.25a.75.75 0 0 1-1.154.634 3.84 3.84 0 0 0-2.016-.574H17.4c-.928 0-1.8.45-2.34 1.21l-.45.631a.75.75 0 0 1-1.22 0l-.45-.632a2.86 2.86 0 0 0-2.34-1.209H7.92a3.84 3.84 0 0 0-2.016.574.75.75 0 0 1-1.154-.634V5.5Z" fill="white"/>
+            <path d="M12 5.3v12.9" stroke="rgba(99,102,241,0.28)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="landing-brand__text">ReadWave</span>
+      </a>
+
+      <div class="landing-nav__actions">
+        <a class="landing-nav__ghost" routerLink="/login">Login</a>
+        <a class="landing-nav__cta" routerLink="/register">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="hero" *ngIf="heroStory() as story">
+      <div class="hero__ambient" aria-hidden="true">
+        <span class="hero__orb hero__orb--one"></span>
+        <span class="hero__orb hero__orb--two"></span>
+        <span class="hero__orb hero__orb--three"></span>
+      </div>
+
+      <div class="hero__copy">
+        <span class="hero__eyebrow reveal" style="--delay: 0.05s;">ReadWave Originals</span>
+        <h1 class="reveal" style="--delay: 0.12s;">Dive into Stories that Feel Real</h1>
+        <p class="hero__sub reveal" style="--delay: 0.2s;">Novels, Chat Stories, and Audiobooks - all in one place.</p>
+
+        <div class="hero__actions reveal" style="--delay: 0.28s;">
+          <a class="hero__primary" routerLink="/register">Start Reading</a>
+          <a class="hero__secondary" routerLink="/login">Explore Stories</a>
+        </div>
+
+        <div class="hero__microcopy reveal" style="--delay: 0.36s;">
+          <span>Bingeable discovery</span>
+          <span>Atmospheric reading</span>
+          <span>Smart recommendations</span>
+        </div>
+      </div>
+
+      <article class="hero-card reveal" style="--delay: 0.18s;">
+        <div class="hero-card__image" [style.background-image]="coverBackground(heroStoryCover())">
+          <span class="hero-card__badge">Featured Tonight</span>
+        </div>
+        <div class="hero-card__body">
+          <span class="hero-card__type">{{ story.type | titlecase }}</span>
+          <h2>{{ story.title }}</h2>
+          <p>{{ story.description }}</p>
+          <div class="hero-card__meta">
+            <span>{{ story.genre || 'Storyworld' }}</span>
+            <span>{{ story.author }}</span>
+            <span>{{ story.views || 0 }} reads</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="feature-strip reveal" style="--delay: 0.2s;">
+      <article *ngFor="let stat of stats(); let i = index" [style.--card-index]="i">
+        <strong>{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+      </article>
+    </section>
+
+    <section class="content-section reveal" style="--delay: 0.26s;" *ngIf="trendingItems().length">
+      <div class="section-head">
+        <div>
+          <h2>Trending Now</h2>
+          <p>Stories readers are opening first and finishing fastest.</p>
+        </div>
+      </div>
+
+      <div class="story-grid">
+        <a class="story-card" *ngFor="let item of trendingItems(); let i = index" [style.--card-index]="i" routerLink="/login">
+          <div class="story-card__image" [style.background-image]="coverBackground(item.cover)">
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__pill">{{ item.story.type | titlecase }}</span>
+              <span class="story-card__pill story-card__pill--rating">{{ item.story.rating || 0 | number:'1.1-1' }}</span>
+            </div>
+          </div>
+          <div class="story-card__body">
+            <span class="story-card__genre">{{ item.story.genre || 'Storyworld' }}</span>
+            <h3>{{ item.story.title }}</h3>
+            <p>{{ item.story.description }}</p>
+            <div class="story-card__meta">
+              <span>{{ item.story.author }}</span>
+              <span>{{ item.story.views || 0 }} reads</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="content-section content-section--panel reveal" style="--delay: 0.32s;">
+      <div class="section-head">
+        <div>
+          <h2>Browse by format</h2>
+          <p>One clean shelf for every kind of reading experience.</p>
+        </div>
+      </div>
+
+      <div class="category-tabs" role="tablist" aria-label="Story categories">
+        <button
+          *ngFor="let tab of categoryTabs"
+          type="button"
+          [class.active]="activeCategory() === tab.id"
+          (click)="setCategory(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <div class="story-grid story-grid--category">
+        <a class="story-card" *ngFor="let item of categoryItems(); let i = index" [style.--card-index]="i" routerLink="/login">
+          <div class="story-card__image" [style.background-image]="coverBackground(item.cover)">
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__pill">{{ item.story.type | titlecase }}</span>
+              <span class="story-card__pill story-card__pill--rating">{{ item.story.rating || 0 | number:'1.1-1' }}</span>
+            </div>
+          </div>
+          <div class="story-card__body">
+            <span class="story-card__genre">{{ item.story.genre || 'Storyworld' }}</span>
+            <h3>{{ item.story.title }}</h3>
+            <p>{{ item.story.description }}</p>
+            <div class="story-card__meta">
+              <span>{{ item.story.author }}</span>
+              <span>{{ item.story.chapters?.length || 0 }} {{ item.story.type === 'chat' ? 'threads' : item.story.type === 'audio' ? 'episodes' : 'chapters' }}</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="content-section content-section--panel reveal" style="--delay: 0.38s;" *ngIf="recommendationItems().length">
+      <div class="section-head">
+        <div>
+          <h2>Because you might like</h2>
+          <p>Thoughtful picks that feel personal without overwhelming the page.</p>
+        </div>
+      </div>
+
+      <div class="recommendation-grid">
+        <a class="story-card story-card--grid" *ngFor="let item of recommendationItems(); let i = index" [style.--card-index]="i" routerLink="/login">
+          <div class="story-card__image" [style.background-image]="coverBackground(item.cover)">
+            <div class="story-card__overlay"></div>
+            <div class="story-card__top">
+              <span class="story-card__pill">{{ item.story.type | titlecase }}</span>
+              <span class="story-card__pill story-card__pill--rating">{{ item.story.rating || 0 | number:'1.1-1' }}</span>
+            </div>
+          </div>
+          <div class="story-card__body">
+            <span class="story-card__genre">{{ item.story.genre || 'Storyworld' }}</span>
+            <h3>{{ item.story.title }}</h3>
+            <p>{{ item.story.description }}</p>
+            <div class="story-card__meta">
+              <span>{{ item.story.author }}</span>
+              <span>{{ item.story.views || 0 }} reads</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="cta-block reveal" style="--delay: 0.44s;">
+      <div class="cta-block__content">
+        <h2>Your next favorite story is waiting.</h2>
+        <p>Start reading now and build a personal library across novels, chat stories, and audio.</p>
+        <a routerLink="/register">Create Free Account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-footer__inner">
+      <div class="landing-footer__brand">
+        <a class="landing-brand" routerLink="/">
+          <span class="landing-brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.75 5.5c0-1.243 1.007-2.25 2.25-2.25h4.6c1.034 0 2.006.501 2.607 1.345l.293.412.293-.412A3.2 3.2 0 0 1 17.4 3.25H18a2.25 2.25 0 0 1 2.25 2.25v12.25a.75.75 0 0 1-1.154.634 3.84 3.84 0 0 0-2.016-.574H17.4c-.928 0-1.8.45-2.34 1.21l-.45.631a.75.75 0 0 1-1.22 0l-.45-.632a2.86 2.86 0 0 0-2.34-1.209H7.92a3.84 3.84 0 0 0-2.016.574.75.75 0 0 1-1.154-.634V5.5Z" fill="white"/>
+              <path d="M12 5.3v12.9" stroke="rgba(99,102,241,0.28)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="landing-brand__text">ReadWave</span>
+        </a>
+        <p>Premium reading across novels, chat stories, and audio.</p>
+      </div>
+    </div>
+  </footer>
+</div>

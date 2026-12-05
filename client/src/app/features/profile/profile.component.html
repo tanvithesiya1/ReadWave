@@ -1,0 +1,246 @@
+<section class="profile-page fade-in" *ngIf="user as profile">
+  <article class="profile-hero">
+    <div class="avatar-wrap">
+      <img *ngIf="profile.photo" [src]="profilePhotoUrl()" alt="Profile photo" class="avatar" />
+      <div *ngIf="!profile.photo" class="avatar avatar-fallback">{{ initials(profile.name) }}</div>
+      <span class="status-dot" aria-hidden="true"></span>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <p class="label">My Profile</p>
+          <h1>{{ profile.name }}</h1>
+          <p class="hero-meta">{{ profile.email }}</p>
+        </div>
+        <div class="follow-pills">
+          <button type="button" class="stat-pill stat-pill--interactive" (click)="openFollowList('followers')">
+            <strong class="stat-pill__value">{{ profile.followersCount || profile.followers?.length || 0 }}</strong>
+            <span class="stat-pill__label">Followers</span>
+          </button>
+          <button type="button" class="stat-pill stat-pill--interactive" (click)="openFollowList('following')">
+            <strong class="stat-pill__value">{{ profile.followingCount || profile.following?.length || 0 }}</strong>
+            <span class="stat-pill__label">Following</span>
+          </button>
+        </div>
+        <button type="button" class="edit-btn" (click)="openEdit()">Edit Profile</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <strong class="stat-pill__value">{{ bookmarks.length }}</strong>
+          <span class="stat-pill__label">Bookmarks</span>
+        </div>
+        <div class="stat-pill stat-pill--accent">
+          <strong class="stat-pill__value">{{ profile.coins || 0 }}</strong>
+          <span class="stat-pill__label">Coins</span>
+        </div>
+        <div class="stat-pill">
+          <strong class="stat-pill__value">{{ readingDays() }}</strong>
+          <span class="stat-pill__label">Reading Days</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="profile-grid">
+    <article class="glass-card library-card">
+      <div class="section-head">
+        <h2>Your Library</h2>
+        <a routerLink="/discover" class="text-link">Find more stories</a>
+      </div>
+
+      <div class="empty-state" *ngIf="!bookmarks.length">
+        <p>No bookmarks yet.</p>
+        <p class="muted">Start reading and save stories you love.</p>
+      </div>
+
+      <div class="bookmark-list" *ngIf="bookmarks.length">
+        <a class="card" *ngFor="let story of bookmarks; let i = index" [routerLink]="['/stories', story._id]">
+          <div class="card-image" [style.background-image]="coverBackground(story)">
+            <div class="card-badge">#{{ i + 1 }}</div>
+          </div>
+          <div class="card-content">
+            <span class="card-type">{{ storyTypeLabel(story.type) }}</span>
+            <h3 class="card-title">{{ story.title }}</h3>
+            <p class="card-author">{{ story.author }}</p>
+            <div class="card-stats">
+              <span>{{ totalReads(story) }}</span>
+              <span>{{ totalLikes(story) }} &hearts;</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </article>
+
+    <article class="glass-card library-card">
+      <div class="section-head">
+        <h2>Recent Activity</h2>
+        <span class="muted">Latest coin activity</span>
+      </div>
+
+      <div class="activity-list" *ngIf="recentActivity.length; else emptyActivity">
+        <div class="activity-row" *ngFor="let activity of recentActivity">
+          <div class="activity-icon" [class.earn]="activity.type === 'earn'" [class.spend]="activity.type === 'spend'">
+            {{ activity.type === 'earn' ? '+' : '-' }}
+          </div>
+          <div class="activity-copy">
+            <p>{{ activityText(activity) }}</p>
+            <span class="muted">{{ activity.createdAt | date:'medium' }}</span>
+          </div>
+          <div class="activity-amount" [class.earn]="activity.type === 'earn'" [class.spend]="activity.type === 'spend'">
+            {{ activity.type === 'earn' ? '+' : '-' }}{{ activity.amount }}
+          </div>
+        </div>
+      </div>
+
+      <ng-template #emptyActivity>
+        <div class="empty-state">
+          <p>No coin activity yet.</p>
+          <p class="muted">Your unlocks and daily rewards will show up here.</p>
+        </div>
+      </ng-template>
+    </article>
+  </section>
+</section>
+
+<div class="follow-list-backdrop" *ngIf="followListMode" (click)="closeFollowList()">
+  <article class="glass-card follow-list-modal" (click)="$event.stopPropagation()">
+    <div class="follow-list-header">
+      <div>
+        <h2>{{ followListTitle() }}</h2>
+        <p class="muted">See the people connected to your profile.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeFollowList()">X</button>
+    </div>
+
+    <div class="follow-list-empty empty-state" *ngIf="!activeFollowList().length">
+      <p>No {{ followListMode }} yet.</p>
+      <p class="muted">People you connect with will appear here.</p>
+    </div>
+
+    <div class="follow-list" *ngIf="activeFollowList().length">
+      <div class="follow-user" *ngFor="let person of activeFollowList()">
+        <button type="button" class="follow-user__link" (click)="openUserPage(person)">
+          <img *ngIf="person.photo" [src]="followEntryPhoto(person)" [alt]="person.name" class="follow-user__avatar" />
+          <div *ngIf="!person.photo" class="follow-user__avatar follow-user__avatar--fallback">
+            {{ initials(person.name) }}
+          </div>
+          <div class="follow-user__copy">
+            <strong>{{ person.name }}</strong>
+            <span class="muted">{{ person.email }}</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="follow-user__action"
+          [class.follow-user__action--active]="isFollowingEntry(person)"
+          [disabled]="isOwnFollowEntry(person) || isFollowPending(person)"
+          (click)="toggleFollowEntry(person, $event)"
+        >
+          {{ followEntryActionLabel(person) }}
+        </button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<div class="edit-modal-backdrop" *ngIf="isEditOpen">
+  <article class="glass-card edit-modal">
+    <div class="edit-modal-header">
+      <div>
+        <h2>Edit Profile</h2>
+        <p class="muted">Update your public details and account security.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeEdit()">X</button>
+    </div>
+
+    <form [formGroup]="form" class="form-grid">
+      <input id="photo" class="sr-only-file" type="file" accept="image/*" (change)="onPhoto($event)" />
+      <div class="profile-photo-row">
+        <label for="photo" class="photo-picker" aria-label="Change profile photo">
+          <img
+            *ngIf="photoPreview || profilePhotoUrl()"
+            [src]="photoPreview || profilePhotoUrl()"
+            alt="Profile photo"
+            class="preview-image"
+          />
+          <div *ngIf="!photoPreview && !profilePhotoUrl()" class="preview-image preview-fallback">
+            {{ initials(user?.name) }}
+          </div>
+          <span class="photo-picker-hint">Click to change</span>
+        </label>
+        <div class="photo-meta">
+          <p class="photo-title">Profile Photo</p>
+          <p class="muted">Use a square image for best results.</p>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="name">Display Name</label>
+        <input id="name" formControlName="name" placeholder="Enter your name" />
+      </div>
+
+      <div class="field-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" placeholder="Enter email like name@readwave.com" />
+        <small *ngIf="form.controls.email.touched && form.controls.email.hasError('readwaveEmail')">
+          Email must end with &#64;readwave.com.
+        </small>
+      </div>
+
+      <div class="field-group" *ngIf="form.get('email')?.value !== user?.email || form.get('password')?.value">
+        <label for="currentPassword">Current Password <span style="color:#ef4444">*</span></label>
+        <input id="currentPassword" type="password" formControlName="currentPassword" placeholder="Required to change email" />
+      </div>
+
+      <div class="field-group">
+        <label for="password">New Password</label>
+        <input id="password" type="password" formControlName="password" placeholder="Min 6 characters" />
+      </div>
+
+      <div class="field-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword" placeholder="Re-enter password" />
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="outline" (click)="closeEdit()">Cancel</button>
+        <button type="button" [disabled]="form.invalid" (click)="save()">Save Changes</button>
+      </div>
+
+      <section class="danger-zone">
+        <div class="danger-zone-copy">
+          <h3>Delete Account</h3>
+          <p class="muted">This permanently removes your profile, your stories, and your comments. Enter your current password to continue.</p>
+        </div>
+
+        <button type="button" class="outline danger-toggle" (click)="toggleDeleteConfirm()">
+          {{ showDeleteConfirm ? 'Hide Delete Option' : 'Delete Account' }}
+        </button>
+
+        <div class="danger-zone-form" *ngIf="showDeleteConfirm">
+          <div class="field-group">
+            <label for="deletePassword">Current Password <span style="color:#ef4444">*</span></label>
+            <input
+              id="deletePassword"
+              type="password"
+              [(ngModel)]="deletePassword"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown.enter)="$event.preventDefault(); deleteAccount()"
+              placeholder="Enter your current password"
+            />
+          </div>
+
+          <div class="danger-actions">
+            <button type="button" class="outline" (click)="toggleDeleteConfirm()">Cancel</button>
+            <button type="button" class="danger-btn" [disabled]="isDeleting" (click)="deleteAccount()">
+              {{ isDeleting ? 'Deleting...' : 'Permanently Delete Account' }}
+            </button>
+          </div>
+        </div>
+      </section>
+    </form>
+  </article>
+</div>

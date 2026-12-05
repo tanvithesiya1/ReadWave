@@ -1,0 +1,136 @@
+<section class="chat-shell fade-in">
+  <header class="chat-header">
+    <div>
+      <h2>{{ title }}</h2>
+      <p class="chapter-name">{{ chapterTitle }}</p>
+    </div>
+  </header>
+
+  <div class="chat-conversation">
+    <div class="msg-aside-text" *ngIf="chapterLocked">
+      <strong>{{ chapterLockReason === 'followers' ? 'Follow to read' : 'Premium chapter' }}</strong>
+      <div *ngIf="chapterLockReason === 'followers'">
+        <button class="mark-btn" (click)="followAuthor()">Follow</button>
+      </div>
+      <div *ngIf="chapterLockReason === 'paid'">
+        Unlock this chapter for {{ chapterCost }} coins.
+        <button class="mark-btn" *ngIf="hasEnoughCoins" (click)="unlockCurrentChapter()">Unlock</button>
+        <button class="mark-btn" *ngIf="!hasEnoughCoins" disabled>Not enough coins</button>
+      </div>
+    </div>
+    <ng-container *ngFor="let msg of messages">
+      <div
+        *ngIf="!chapterLocked && (msg.message?.trim() || msg.sender === 'ASIDE')"
+        class="msg-wrapper"
+        [class.msg-left]="!isCharacterOnRight(msg.sender)"
+        [class.msg-right]="isCharacterOnRight(msg.sender)"
+        [class.msg-aside]="msg.sender === 'ASIDE'"
+      >
+        <div class="msg-row" *ngIf="msg.sender !== 'ASIDE'">
+          <div class="msg-avatar" *ngIf="!isCharacterOnRight(msg.sender)">
+            <img *ngIf="avatarImage(msg.sender)" [src]="avatarImage(msg.sender)" (error)="onCharacterImageError(msg.sender)" />
+            <span *ngIf="!avatarImage(msg.sender)">{{ avatarInitial(msg.sender) }}</span>
+          </div>
+          <div class="msg-bubble">
+            <div class="msg-sender-name">{{ msg.sender }}</div>
+            <div class="msg-text">{{ msg.message }}</div>
+          </div>
+          <div class="msg-avatar" *ngIf="isCharacterOnRight(msg.sender)">
+            <img *ngIf="avatarImage(msg.sender)" [src]="avatarImage(msg.sender)" (error)="onCharacterImageError(msg.sender)" />
+            <span *ngIf="!avatarImage(msg.sender)">{{ avatarInitial(msg.sender) }}</span>
+          </div>
+        </div>
+        <div class="msg-aside-text" *ngIf="msg.sender === 'ASIDE'">{{ msg.message }}</div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Comments Section -->
+  <div class="comments-section">
+    <div class="chapter-marks">
+      <div>
+        <p class="chapter-marks__eyebrow">Chapter Marks</p>
+        <h3>{{ chapterTitle }}</h3>
+      </div>
+      <div class="chapter-marks__actions">
+        <button
+          class="mark-btn"
+          [class.active]="chapterMarks.liked"
+          [disabled]="chapterMarksLoading || !canUseChapterMarks"
+          (click)="toggleChapterLike()"
+        >
+          ♥ {{ chapterMarks.likeCount }}
+        </button>
+        <button
+          class="mark-btn"
+          [class.active]="chapterMarks.bookmarked"
+          [disabled]="chapterMarksLoading || !canUseChapterMarks"
+          (click)="toggleChapterBookmark()"
+        >
+          ⌑ {{ chapterMarks.bookmarkCount }}
+        </button>
+      </div>
+    </div>
+    <h3>Comments</h3>
+    <div class="comment-input-row">
+      <textarea [(ngModel)]="commentText" placeholder="Write a comment..." rows="3"></textarea>
+      <button (click)="addComment()" [disabled]="!commentText.trim()">Post</button>
+    </div>
+    <div class="comments-list">
+      <ng-container
+        *ngTemplateOutlet="commentThread; context: { $implicit: comments, level: 0 }"
+      ></ng-container>
+      <p class="no-comments" *ngIf="!comments.length">No comments yet. Be the first!</p>
+    </div>
+  </div>
+
+  <!-- Recommendations (last chapter only) -->
+  <div class="recommendations" *ngIf="isLastChapter && recommended.length">
+    <h3>You might also like</h3>
+    <div class="rec-grid">
+      <a class="rec-card" *ngFor="let rec of recommended" [routerLink]="['/stories', rec._id]">
+        <div class="rec-cover" [style.background-image]="coverBackground(rec)"></div>
+        <div class="rec-info">
+          <span class="rec-type">{{ rec.type }}</span>
+          <h4>{{ rec.title }}</h4>
+          <p>{{ rec.author }}</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<ng-template #commentThread let-items let-level="level">
+  <div
+    class="comment-item"
+    *ngFor="let comment of items; trackBy: commentTrackBy"
+    [class.comment-item--reply]="level > 0"
+  >
+    <div class="comment-avatar">{{ comment.user.name?.charAt(0)?.toUpperCase() }}</div>
+    <div class="comment-body">
+      <div class="comment-meta">
+        <span class="comment-author">{{ comment.user.name }}</span>
+        <span class="comment-badge" *ngIf="isStoryAuthorComment(comment)">Author</span>
+        <span class="comment-time">{{ comment.createdAt | date:'mediumDate' }}</span>
+      </div>
+      <p class="comment-text">{{ comment.content }}</p>
+      <div class="comment-actions">
+        <button class="comment-action" [class.liked]="comment.likedByViewer" type="button" (click)="toggleCommentLike(comment)">
+          {{ comment.likedByViewer ? 'Liked' : 'Like' }} <span>{{ comment.likeCount }}</span>
+        </button>
+        <button class="comment-action" type="button" (click)="toggleReplyBox(comment._id)">
+          Reply <span *ngIf="nestedReplyCount(comment)">{{ nestedReplyCount(comment) }}</span>
+        </button>
+      </div>
+      <div class="comment-reply-box" *ngIf="isReplyingTo(comment._id)">
+        <textarea [(ngModel)]="replyDrafts[comment._id]" placeholder="Write a reply..." rows="2"></textarea>
+        <button (click)="submitReply(comment)" [disabled]="!(replyDrafts[comment._id] || '').trim()">Reply</button>
+      </div>
+      <div class="comment-replies" *ngIf="comment.replies?.length">
+        <ng-container
+          *ngTemplateOutlet="commentThread; context: { $implicit: comment.replies, level: level + 1 }"
+        ></ng-container>
+      </div>
+    </div>
+  </div>
+</ng-template>

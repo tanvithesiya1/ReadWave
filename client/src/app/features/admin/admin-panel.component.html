@@ -1,0 +1,933 @@
+﻿<section class="studio fade-in">
+  <header class="studio-header">
+    <h1>Creator Studio</h1>
+  </header>
+
+  <!-- Home / Dashboard -->
+  <main *ngIf="activePanel === 'home'" class="studio-content">
+    <app-toggle-header
+      [options]="homeViewTabs"
+      [value]="homeView"
+      ariaLabel="Studio sections"
+      (valueChange)="setHomeView($event)"
+    ></app-toggle-header>
+
+    <ng-container *ngIf="homeView === 'earnings'; else studioHomeView">
+      <section class="dashboard-shell dashboard-shell--earnings">
+        <div class="dashboard-hero">
+          <div class="dashboard-hero__copy">
+            <span class="dashboard-hero__eyebrow">Revenue Overview</span>
+            <h2>Earnings dashboard built around your chapters</h2>
+            <p>Track coins, unlock volume, and premium performance in a cleaner studio layout.</p>
+          </div>
+        </div>
+
+        <div class="earnings-metrics-wrap">
+          <div class="dashboard-metrics">
+          <article class="users-stat-card earnings-card total">
+            <div class="earnings-card__icon">💰</div>
+            <div class="earnings-card__copy">
+              <div class="earnings-card__value">{{ creatorStats.totalCoinsEarned }}</div>
+              <div class="earnings-card__label">Total Coins Earned</div>
+            </div>
+          </article>
+          <article class="users-stat-card earnings-card writer">
+            <div class="earnings-card__icon">🔓</div>
+            <div class="earnings-card__copy">
+              <div class="earnings-card__value">{{ creatorStats.totalUnlocks }}</div>
+              <div class="earnings-card__label">Total Unlocks</div>
+            </div>
+          </article>
+          <article class="users-stat-card earnings-card reader">
+            <div class="earnings-card__icon">📚</div>
+            <div class="earnings-card__copy">
+              <div class="earnings-card__value">{{ creatorStats.chapterStats.length }}</div>
+              <div class="earnings-card__label">Monetized Chapters</div>
+            </div>
+          </article>
+          </div>
+        </div>
+
+        <section class="chapter-board" *ngIf="creatorStats.chapterStats.length">
+          <div class="chapter-board__header">
+            <div>
+              <h3>Premium Chapter Performance</h3>
+              <p>Structured chapter cards with aligned stats and minimal actions.</p>
+            </div>
+            <button class="outline" (click)="setPanel('myWorks')">Open My Works</button>
+          </div>
+
+          <div class="chapter-board__labels" aria-hidden="true">
+            <span>Chapter</span>
+            <div class="chapter-board__metric-headings">
+              <span>Price</span>
+              <span>Unlocks</span>
+              <span>Earnings</span>
+            </div>
+          </div>
+
+          <div class="chapter-board__list">
+            <app-chapter-card
+              *ngFor="let chapterStat of creatorStats.chapterStats | slice:0:6; let i = index"
+              [chapterTitle]="chapterStat.chapterTitle"
+              [storyTitle]="chapterStat.storyTitle"
+              [authorName]="storyAuthorName(chapterStat.storyId)"
+              [price]="chapterStat.coinCost + ' coins'"
+              [unlocks]="chapterStat.unlocks + ''"
+              [earnings]="chapterStat.coinsEarned + ''"
+              [badge]="i === 0 && chapterStat.unlocks > 0 ? 'Top Performer' : ''"
+              [highlighted]="i === 0 && chapterStat.unlocks > 0"
+              (storyClick)="openStoryFromStats(chapterStat.storyId)"
+              (authorClick)="openAuthorFromStats(chapterStat.storyId)"
+              (manageClick)="manageStoryFromStats(chapterStat.storyId)"
+            ></app-chapter-card>
+          </div>
+        </section>
+
+        <div class="form-card empty-earnings" *ngIf="!creatorStats.chapterStats.length">
+          <h3>No earnings yet</h3>
+          <p>Your paid and follower-only chapters will start showing performance here once readers unlock them.</p>
+        </div>
+      </section>
+    </ng-container>
+
+    <ng-template #studioHomeView>
+      <section class="dashboard-shell">
+        <div class="dashboard-hero">
+          <div class="dashboard-hero__copy">
+            <span class="dashboard-hero__eyebrow">Studio Workspace</span>
+            <h2>Create, organize, and ship stories from one clean dashboard</h2>
+            <p>Jump into a format, keep your work structured, and move quickly between drafts and published titles.</p>
+          </div>
+          <button class="users-primary-btn" (click)="setPanel('myWorks')">Manage Library</button>
+        </div>
+
+        <div class="create-options studio-workbench">
+          <div class="section-header section-header--stacked">
+            <div>
+              <h3>Start Creating</h3>
+              <p>Choose the format that fits the story you want to publish next.</p>
+            </div>
+          </div>
+          <div class="option-grid">
+            <button class="option-card" (click)="startNewStory('novel')">
+              <span class="option-icon">Book</span>
+              <h4>Novel</h4>
+              <p>Write chapter-based stories with a classic reading flow.</p>
+            </button>
+            <button class="option-card" (click)="startNewStory('chat')">
+              <span class="option-icon">Chat</span>
+              <h4>Chat Story</h4>
+              <p>Create message-style episodes with quick conversational pacing.</p>
+            </button>
+            <button class="option-card" (click)="startNewStory('audio')">
+              <span class="option-icon">Audio</span>
+              <h4>Audio Story</h4>
+              <p>Produce narrated episodes and manage them from the same studio.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="my-works-section studio-library">
+          <div class="section-header section-header--stacked">
+            <div>
+              <h3>My Works</h3>
+              <p>Your latest stories, ready to open and manage.</p>
+            </div>
+            <button class="outline" (click)="setPanel('myWorks')">View All</button>
+          </div>
+          <div class="works-grid">
+            <app-story-card
+              *ngFor="let story of recentStories(6)"
+              [story]="story"
+              (select)="viewStoryDetail($event)"
+            ></app-story-card>
+          </div>
+        </div>
+      </section>
+    </ng-template>
+  </main>
+
+  <!-- My Works List -->
+  <main *ngIf="activePanel === 'myWorks'" class="studio-content">
+    <section class="works-shell">
+      <div class="works-hero">
+        <div class="works-hero__topbar">
+          <button class="outline" (click)="goBack()">&larr; Back</button>
+        </div>
+        <div class="works-hero__header">
+          <div class="works-hero__copy">
+            <span class="works-hero__eyebrow">Content Library</span>
+            <h2>My {{ form.type === 'novel' ? 'Novels' : form.type === 'chat' ? 'Chat Stories' : 'Audiobooks' }}</h2>
+            <p>Manage covers, chapters, and publishing flow from one organized workspace.</p>
+          </div>
+          <button class="users-primary-btn" (click)="setPanel('createStory'); resetEditor()">+ Create New</button>
+        </div>
+
+        <div class="works-type-switch works-type-switch--segmented">
+          <button class="outline" [class.active]="form.type === 'novel'" (click)="setMyWorksType('novel')">Novels</button>
+          <button class="outline" [class.active]="form.type === 'chat'" (click)="setMyWorksType('chat')">Chat Stories</button>
+          <button class="outline" [class.active]="form.type === 'audio'" (click)="setMyWorksType('audio')">Audiobooks</button>
+        </div>
+      </div>
+
+      <div class="deleted-chapters" *ngIf="getDeletedStoriesForCurrentType().length > 0">
+      <p class="deleted-summary">
+        {{ getDeletedStoriesForCurrentType().length }} deleted stor{{ getDeletedStoriesForCurrentType().length > 1 ? 'ies' : 'y' }} can be undone (within 24 hours)
+      </p>
+      <div class="deleted-list">
+        <div class="deleted-row" *ngFor="let deletedStory of getDeletedStoriesForCurrentType()">
+          <div class="deleted-info">
+            <p class="deleted-notice">"{{ deletedStory.story.title || 'Untitled story' }}"</p>
+            <span class="deleted-time">{{ undoHoursLeft(deletedStory.deletedAt) }} hour{{ undoHoursLeft(deletedStory.deletedAt) > 1 ? 's' : '' }} left</span>
+          </div>
+          <div class="deleted-actions">
+            <button class="outline" (click)="undoDeleteStory(deletedStory.trashId)">Undo</button>
+            <button class="outline danger" (click)="permanentlyDeleteStoryFromTrash(deletedStory.trashId)">Permanent Delete</button>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="works-list">
+        <app-story-card
+          *ngFor="let story of storiesByCurrentType"
+          [story]="story"
+          [showStats]="true"
+          [showActions]="true"
+          (select)="viewStoryDetail($event)"
+          (manage)="viewStoryDetail($event)"
+          (remove)="deleteStoryWithUndo($event)"
+        ></app-story-card>
+      </div>
+
+      <div class="empty-works" *ngIf="!storiesByCurrentType.length">
+        <p>No {{ form.type === 'novel' ? 'novels' : form.type === 'chat' ? 'chat stories' : 'audiobooks' }} found.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Story Detail / Chapter Management -->
+  <main *ngIf="activePanel === 'storyDetail' && selectedStory" class="studio-content">
+    <div class="page-header">
+      <button class="outline" (click)="goBack()">&larr; Back</button>
+      <h2>{{ selectedStory.title }}</h2>
+      <button (click)="publishStory()">Publish Changes</button>
+    </div>
+
+    <div class="story-overview">
+      <div class="overview-cover" [style.background-image]="coverBackground(selectedStory)"></div>
+      <div class="overview-info">
+        <h3>{{ selectedStory.title }}</h3>
+        <p>{{ selectedStory.description }}</p>
+        <div class="overview-meta">
+          <span>{{ selectedStory.genre }}</span>
+          <span>{{ selectedStory.status }}</span>
+          <span>{{ selectedStory.chapters?.length || 0 }} chapters</span>
+        </div>
+        <button class="outline" (click)="editStoryInfo()">Edit Story Info</button>
+      </div>
+    </div>
+
+    <div class="chapters-section">
+      <div class="section-header">
+        <h3>Chapters</h3>
+        <button (click)="createNewChapter()">+ New Chapter</button>
+      </div>
+      
+      <div class="deleted-chapters" *ngIf="getDeletedChaptersForStory(selectedStory._id).length > 0">
+        <p class="deleted-summary">
+          {{ getDeletedChaptersForStory(selectedStory._id).length }} deleted chapter{{ getDeletedChaptersForStory(selectedStory._id).length > 1 ? 's' : '' }} can be undone (within 1 hour)
+        </p>
+        <div class="deleted-list">
+          <div class="deleted-row" *ngFor="let deleted of getDeletedChaptersForStory(selectedStory._id)">
+            <div class="deleted-info">
+              <p class="deleted-notice">"{{ deleted.chapter.title || 'Untitled chapter' }}"</p>
+              <span class="deleted-time">{{ undoMinutesLeft(deleted.deletedAt) }} min left</span>
+            </div>
+            <div class="deleted-actions">
+              <button class="outline" (click)="undoDeleteChapter(selectedStory._id, deleted.trashId)">Undo</button>
+              <button class="outline danger" (click)="permanentlyDeleteChapterFromTrash(selectedStory._id, deleted.trashId)">Permanent Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="chapters-list">
+        <div class="chapter-card" *ngFor="let chapter of selectedStory.chapters; let i = index" (click)="openChapterEditor(i)">
+          <div class="chapter-num">{{ i + 1 }}</div>
+          <div class="chapter-info">
+            <h4>{{ chapter.title }}</h4>
+            <p *ngIf="selectedStory.type !== 'audio'">{{ chapterWordCount(chapter, selectedStory.type) }} words</p>
+          </div>
+          <button class="outline danger" (click)="$event.stopPropagation(); deleteChapter(i)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create/Edit Story Info -->
+  <main *ngIf="activePanel === 'createStory'" class="studio-content">
+    <div class="page-header">
+      <button class="outline" (click)="goBack()">&larr; Back</button>
+      <h2>{{ editingStoryId ? 'Edit' : 'Create' }} Story</h2>
+      <button (click)="saveStoryInfo()">Continue</button>
+    </div>
+
+    <div class="form-card">
+      <div class="form-group" *ngIf="!editingStoryId">
+        <label>Story Type</label>
+        <div class="type-selector">
+          <button [class.active]="form.type === 'novel'" (click)="setType('novel')">Novel</button>
+          <button [class.active]="form.type === 'chat'" (click)="setType('chat')">Chat</button>
+          <button [class.active]="form.type === 'audio'" (click)="setType('audio')">Audio</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Cover Image</label>
+        <input #coverInput type="file" accept="image/*" hidden (change)="onCover($event)" />
+        <div class="cover-picker" (click)="coverInput.click()" [style.background-image]="currentCoverStyle">
+          <div class="cover-picker-overlay">
+            <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>
+            <span>{{ currentCoverStyle ? 'Change Cover' : 'Add Cover' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Title *</label>
+        <input [(ngModel)]="form.title" placeholder="Enter story title" />
+      </div>
+
+      <div class="form-group">
+        <label>Author</label>
+        <input [(ngModel)]="form.author" placeholder="Author name" readonly />
+      </div>
+
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea [(ngModel)]="form.description" placeholder="Write a compelling description" rows="4"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Genre</label>
+          <select [(ngModel)]="form.genre">
+            <option>Fantasy</option>
+            <option>Romance</option>
+            <option>Sci-Fi</option>
+            <option>Mystery</option>
+            <option>Adventure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="form.status">
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Chapter Editor -->
+  <main *ngIf="activePanel === 'chapterEditor'" class="studio-content">
+    <div class="page-header">
+      <button class="outline" (click)="goBack()">&larr; Back</button>
+      <h2>{{ editingChapterIndex !== null ? 'Edit' : 'New' }} Chapter</h2>
+      <button (click)="saveChapter()">Save Chapter</button>
+    </div>
+
+    <div class="editor-card top-chapter-name">
+      <div class="form-group" *ngIf="form.type === 'novel' && editingChapterIndex !== null">
+        <label>Chapter Name</label>
+        <input [(ngModel)]="novelChapters[editingChapterIndex].title" placeholder="Chapter name" />
+      </div>
+      <div class="form-group" *ngIf="form.type === 'audio' && editingChapterIndex !== null">
+        <label>Episode Name</label>
+        <input [(ngModel)]="audioEpisodes[editingChapterIndex].title" placeholder="Episode name" />
+      </div>
+      <div class="form-group" *ngIf="form.type === 'chat'">
+        <label>Chapter Name</label>
+        <input [(ngModel)]="chatChapterTitle" placeholder="Chat chapter name" />
+      </div>
+    </div>
+
+    <div class="editor-card" *ngIf="form.type === 'novel' && editingChapterIndex !== null">
+      <div class="form-group">
+        <label>Content</label>
+        <textarea [(ngModel)]="novelChapters[editingChapterIndex].content" placeholder="Write your chapter content here..." rows="20"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Access Type</label>
+          <select [(ngModel)]="novelChapters[editingChapterIndex].accessType">
+            <option value="free">Free</option>
+            <option value="followers">Followers Only</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="novelChapters[editingChapterIndex].accessType === 'paid'">
+          <label>Coin Cost</label>
+          <input type="number" min="5" [(ngModel)]="novelChapters[editingChapterIndex].coinCost" placeholder="Minimum 5" />
+          <div class="coin-split-preview">
+            <p class="coin-split-preview__title">Unlock split preview</p>
+            <div class="coin-split-preview__row">
+              <span>Reader pays</span>
+              <strong>{{ coinSplitPreview(novelChapters[editingChapterIndex].coinCost).total }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Writer gets</span>
+              <strong>{{ coinSplitPreview(novelChapters[editingChapterIndex].coinCost).writerShare }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Admin gets</span>
+              <strong>{{ coinSplitPreview(novelChapters[editingChapterIndex].coinCost).adminShare }} coins</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="editor-stats">
+        <span>{{ textWordCount(novelChapters[editingChapterIndex].content || '') }} words</span>
+      </div>
+    </div>
+
+    <div class="editor-card" *ngIf="form.type === 'chat'">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Access Type</label>
+          <select [(ngModel)]="chatChapterAccessType">
+            <option value="free">Free</option>
+            <option value="followers">Followers Only</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="chatChapterAccessType === 'paid'">
+          <label>Coin Cost</label>
+          <input type="number" min="5" [(ngModel)]="chatChapterCoinCost" placeholder="Minimum 5" />
+          <div class="coin-split-preview">
+            <p class="coin-split-preview__title">Unlock split preview</p>
+            <div class="coin-split-preview__row">
+              <span>Reader pays</span>
+              <strong>{{ coinSplitPreview(chatChapterCoinCost).total }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Writer gets</span>
+              <strong>{{ coinSplitPreview(chatChapterCoinCost).writerShare }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Admin gets</span>
+              <strong>{{ coinSplitPreview(chatChapterCoinCost).adminShare }} coins</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="manga-chat-editor">
+        <div class="chat-editor-pane">
+          <div class="char-selector">
+            <button class="char-item" 
+                    [class.selected]="editingChatLineIndex !== null && chatLines[editingChatLineIndex]?.sender === 'ASIDE'"
+                    (click)="setCharacter('ASIDE')">
+              <div class="char-icon aside-icon">TXT</div>
+              <span>ASIDE</span>
+            </button>
+            <button class="char-item" 
+                    *ngFor="let char of chatCharacters"
+                    [class.selected]="editingChatLineIndex !== null && chatLines[editingChatLineIndex]?.sender === char"
+                    (click)="setCharacter(char)"
+                    (contextmenu)="$event.preventDefault(); toggleCharacterSide(char)">
+              <div class="char-icon">
+                <img *ngIf="characterData.get(char)?.image" [src]="characterData.get(char)?.image" (error)="onCharacterImageError(char)" />
+                <span *ngIf="!characterData.get(char)?.image">{{ avatarInitial(char) }}</span>
+              </div>
+              <span>{{ char }}</span>
+              <span class="side-indicator">{{ characterData.get(char)?.side === 'right' ? 'R' : 'L' }}</span>
+            </button>
+            <button class="char-item add-char-btn" (click)="addNewCharacter()">
+              <div class="char-icon">+</div>
+              <span>Add</span>
+            </button>
+          </div>
+
+          <div class="msg-input-bar" *ngIf="editingChatLineIndex !== null">
+            <span class="input-label">{{ chatLines[editingChatLineIndex].sender }}:</span>
+            <input [(ngModel)]="chatLines[editingChatLineIndex].message" 
+                   placeholder="Type message..." 
+                   class="msg-input-field"
+                   (keydown.enter)="$event.preventDefault(); chatLines[editingChatLineIndex].message && addChatLine()" />
+          </div>
+
+          <div class="editor-actions">
+            <button class="outline" (click)="openCharacterManager($event)">
+              {{ showCharacterManager ? 'Hide Characters' : 'Manage Characters' }}
+            </button>
+            <button class="add-msg-btn" (click)="addChatLine()">+ Add Message</button>
+          </div>
+        </div>
+
+        <div class="chat-preview-pane">
+          <div class="preview-header">Live Preview</div>
+          <div class="chat-conversation">
+            <ng-container *ngFor="let line of chatLines; let i = index">
+              <div *ngIf="line.message?.trim() || line.sender === 'ASIDE'"
+                   class="msg-wrapper"
+                   [class.msg-left]="!isCharacterOnRight(line.sender)"
+                   [class.msg-right]="isCharacterOnRight(line.sender)"
+                   [class.msg-aside]="line.sender === 'ASIDE'"
+                   (click)="editingChatLineIndex = i">
+
+              <div class="msg-row" *ngIf="line.sender !== 'ASIDE'">
+                <div class="msg-avatar" *ngIf="!isCharacterOnRight(line.sender)">
+                  <img *ngIf="characterData.get(line.sender)?.image" [src]="characterData.get(line.sender)?.image" (error)="onCharacterImageError(line.sender)" />
+                  <span *ngIf="!characterData.get(line.sender)?.image">{{ avatarInitial(line.sender) }}</span>
+                </div>
+                <div class="msg-bubble">
+                  <div class="msg-sender-name">{{ line.sender }}</div>
+                  <div class="msg-text" *ngIf="inlineEditingChatLineIndex !== i">{{ line.message || 'Tap to edit' }}</div>
+                  <textarea
+                    *ngIf="inlineEditingChatLineIndex === i"
+                    class="msg-inline-editor"
+                    rows="2"
+                    [(ngModel)]="chatLines[i].message"
+                    (click)="$event.stopPropagation()"
+                    (keydown.enter)="$event.preventDefault(); stopInlineEdit($event)"
+                    (blur)="stopInlineEdit()"
+                  ></textarea>
+                  <div class="msg-tools">
+                    <button class="outline btn-mini" (click)="startEditChatLine(i, $event)">
+                      {{ inlineEditingChatLineIndex === i ? 'Editing' : 'Edit' }}
+                    </button>
+                    <button class="outline btn-mini" [class.active]="!isCharacterOnRight(line.sender)" (click)="setLineSide(i, 'left', $event)">L</button>
+                    <button class="outline btn-mini" [class.active]="isCharacterOnRight(line.sender)" (click)="setLineSide(i, 'right', $event)">R</button>
+                  </div>
+                </div>
+                <div class="msg-avatar" *ngIf="isCharacterOnRight(line.sender)">
+                  <img *ngIf="characterData.get(line.sender)?.image" [src]="characterData.get(line.sender)?.image" (error)="onCharacterImageError(line.sender)" />
+                  <span *ngIf="!characterData.get(line.sender)?.image">{{ avatarInitial(line.sender) }}</span>
+                </div>
+              </div>
+
+              <div class="msg-aside-text" *ngIf="line.sender === 'ASIDE'">
+                {{ line.message || 'Tap to add narration' }}
+              </div>
+            </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-card" *ngIf="form.type === 'audio' && editingChapterIndex !== null">
+      <div class="form-group">
+        <label>Episode Audio File</label>
+        <input type="file" accept="audio/*" (change)="onAudioFile($event, editingChapterIndex)" />
+        <p class="helper-text" *ngIf="audioEpisodes[editingChapterIndex].audioUrl">Uploaded: {{ audioEpisodes[editingChapterIndex].audioUrl }}</p>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Access Type</label>
+          <select [(ngModel)]="audioEpisodes[editingChapterIndex].accessType">
+            <option value="free">Free</option>
+            <option value="followers">Followers Only</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="audioEpisodes[editingChapterIndex].accessType === 'paid'">
+          <label>Coin Cost</label>
+          <input type="number" min="5" [(ngModel)]="audioEpisodes[editingChapterIndex].coinCost" placeholder="Minimum 5" />
+          <div class="coin-split-preview">
+            <p class="coin-split-preview__title">Unlock split preview</p>
+            <div class="coin-split-preview__row">
+              <span>Reader pays</span>
+              <strong>{{ coinSplitPreview(audioEpisodes[editingChapterIndex].coinCost).total }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Writer gets</span>
+              <strong>{{ coinSplitPreview(audioEpisodes[editingChapterIndex].coinCost).writerShare }} coins</strong>
+            </div>
+            <div class="coin-split-preview__row">
+              <span>Admin gets</span>
+              <strong>{{ coinSplitPreview(audioEpisodes[editingChapterIndex].coinCost).adminShare }} coins</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Users Management -->
+  <main *ngIf="activePanel === 'users' && isAdmin" class="studio-content">
+    <section class="users-shell">
+      <div class="users-topbar">
+        <button class="outline" (click)="goBack()">&larr; Back</button>
+      </div>
+
+      <header class="users-header">
+        <div class="users-header__copy">
+          <h2>Users</h2>
+          <p>Manage readers, writers, and admins</p>
+        </div>
+      </header>
+
+      <section class="users-stats-grid">
+        <article class="users-stat-card total">
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <div class="users-stat-headline">
+              <span class="users-stat-value">{{ users.length }}</span>
+              <span class="users-stat-label">Total Users</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="users-stat-card admin">
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"></path>
+              <path d="M9.5 12.5l1.8 1.8 3.2-3.6"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <div class="users-stat-headline">
+              <span class="users-stat-value">{{ userCountByRole('admin') }}</span>
+              <span class="users-stat-label">Admins</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="users-stat-card writer">
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <div class="users-stat-headline">
+              <span class="users-stat-value">{{ userCountByRole('writer') }}</span>
+              <span class="users-stat-label">Writers</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="users-stat-card reader">
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <div class="users-stat-headline">
+              <span class="users-stat-value">{{ userCountByRole('reader') }}</span>
+              <span class="users-stat-label">Readers</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="users-filters-panel">
+        <div class="users-search-wrap">
+          <span class="users-search-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+          </span>
+          <input
+            [ngModel]="userSearchQuery"
+            (ngModelChange)="setUserSearchQuery($event)"
+            type="text"
+            placeholder="Search by name, email, role, or story"
+          />
+        </div>
+
+        <div class="users-filter-controls">
+          <label class="users-select">
+            <span>Role</span>
+            <select [ngModel]="userRoleFilter" (ngModelChange)="setUserRoleFilter($event)">
+              <option value="all">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="writer">Writers</option>
+              <option value="reader">Readers</option>
+            </select>
+          </label>
+
+          <label class="users-select">
+            <span>Story Type</span>
+            <select [ngModel]="userStoryTypeFilter" (ngModelChange)="setUserStoryTypeFilter($event)">
+              <option value="all">All Stories</option>
+              <option value="novel">Novel</option>
+              <option value="audio">Audio</option>
+              <option value="chat">Chat Story</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="users-results-bar">
+          <p>{{ filteredUsers.length }} users shown</p>
+          <div class="users-results-tags">
+            <span>{{ activeUserRoleFilterLabel() }}</span>
+            <span>{{ activeUserStoryFilterLabel() }}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="users-list">
+        <app-user-card
+          *ngFor="let user of filteredUsers"
+          [user]="user"
+          [stories]="visibleStoriesForUser(user._id)"
+        ></app-user-card>
+      </div>
+      <div class="empty-works" *ngIf="!filteredUsers.length">
+        <p>No users found for the selected filters.</p>
+      </div>
+    </section>
+  </main>
+
+  <main *ngIf="activePanel === 'insights'" class="studio-content">
+    <section class="users-shell insights-shell">
+      <div class="users-topbar">
+        <button class="outline" (click)="goBack()">&larr; Back</button>
+      </div>
+
+      <header class="users-header">
+        <div class="users-header__copy">
+          <h2>Insights</h2>
+          <p>Open any section to view notification-style updates</p>
+        </div>
+      </header>
+
+      <section class="users-stats-grid insights-stats-grid">
+        <button type="button" class="users-stat-card total insight-card" [class.is-active]="isInsightCategory('likes')" (click)="selectInsightCategory('likes')">
+          <span class="insight-card-badge" *ngIf="unreadInsightCount('likes')">{{ unreadInsightCount('likes') }}</span>
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 21s-6.7-4.35-9.2-8.16C.96 10.08 2.3 6.5 5.9 5.58 8.15 5 10 6.18 12 8.3 14 6.18 15.85 5 18.1 5.58c3.6.92 4.94 4.5 3.1 7.26C18.7 16.65 12 21 12 21z"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <span class="users-stat-label users-stat-label--primary">Likes</span>
+            <p class="insight-card-copy">{{ insightCardHint('likes') }}</p>
+          </div>
+        </button>
+
+        <button type="button" class="users-stat-card admin insight-card" [class.is-active]="isInsightCategory('comments')" (click)="selectInsightCategory('comments')">
+          <span class="insight-card-badge" *ngIf="unreadInsightCount('comments')">{{ unreadInsightCount('comments') }}</span>
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M8 10h8"></path>
+              <path d="M8 14h5"></path>
+              <path d="M6 4h12a2 2 0 0 1 2 2v12l-4-3H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <span class="users-stat-label users-stat-label--primary">Comments</span>
+            <p class="insight-card-copy">{{ insightCardHint('comments') }}</p>
+          </div>
+        </button>
+
+        <button type="button" class="users-stat-card writer insight-card" [class.is-active]="isInsightCategory('coins')" (click)="selectInsightCategory('coins')">
+          <span class="insight-card-badge" *ngIf="unreadInsightCount('coins')">{{ unreadInsightCount('coins') }}</span>
+          <div class="users-stat-icon">💰</div>
+          <div class="users-stat-copy">
+            <span class="users-stat-label users-stat-label--primary">Coins</span>
+            <p class="insight-card-copy">{{ insightCardHint('coins') }}</p>
+          </div>
+        </button>
+        <button type="button" class="users-stat-card reader insight-card" [class.is-active]="isInsightCategory('followers')" (click)="selectInsightCategory('followers')">
+          <span class="insight-card-badge" *ngIf="unreadInsightCount('followers')">{{ unreadInsightCount('followers') }}</span>
+          <div class="users-stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="3.5"></circle>
+              <path d="M20 8v6"></path>
+              <path d="M17 11h6"></path>
+            </svg>
+          </div>
+          <div class="users-stat-copy">
+            <span class="users-stat-label users-stat-label--primary">Followers</span>
+            <p class="insight-card-copy">{{ insightCardHint('followers') }}</p>
+          </div>
+        </button>
+      </section>
+
+      <section class="form-card insight-feed-card">
+        <div class="section-header insight-feed-header">
+          <div>
+            <h3>{{ selectedInsightTitle }}</h3>
+            <p class="users-subtext">{{ insightCardHint(selectedInsightCategory) }}</p>
+          </div>
+          <span class="insight-feed-badge">{{ selectedInsightFeed.length }} updates</span>
+        </div>
+
+        <div class="insight-feed" *ngIf="selectedInsightFeed.length; else emptyInsightFeed">
+          <article class="insight-feed-item" *ngFor="let item of selectedInsightFeed">
+            <div class="insight-feed-item__icon">{{ insightCardIcon(selectedInsightCategory) }}</div>
+            <div class="insight-feed-item__copy">
+              <h4>{{ item.title }}</h4>
+              <p>{{ item.detail }}</p>
+            </div>
+            <span class="insight-feed-item__meta">{{ item.meta }}</span>
+          </article>
+        </div>
+
+        <ng-template #emptyInsightFeed>
+          <div class="empty-earnings">
+            <h3>No {{ selectedInsightTitle.toLowerCase() }} yet</h3>
+            <p>This section will show new {{ selectedInsightTitle.toLowerCase() }} notifications when they happen.</p>
+          </div>
+        </ng-template>
+      </section>
+    </section>
+  </main>
+</section>
+
+<div class="character-manager-backdrop" *ngIf="showCharacterManager" (click)="closeCharacterManager()">
+  <section class="character-manager-modal" (click)="$event.stopPropagation()">
+    <div class="section-header">
+      <h3>Story Characters</h3>
+      <button (click)="closeCharacterManager()">Save</button>
+    </div>
+
+    <div class="character-grid">
+      <div class="character-card" *ngFor="let character of allCharacterCards; let i = index; trackBy: trackByCharacterName">
+        <button class="remove-char-btn" type="button" aria-label="Remove character" (click)="removeCharacter(character.name)">&times;</button>
+        <div class="character-index">{{ i + 1 }}</div>
+          <div class="character-head">
+            <button class="char-icon character-avatar" [class.has-image]="!!character.image" (click)="imgInput.click()">
+              <img *ngIf="character.image" [src]="character.image" (error)="onCharacterImageError(character.name)" />
+              <span *ngIf="!character.image">{{ avatarInitial(character.name) }}</span>
+            </button>
+            <input #imgInput type="file" accept="image/*" hidden (change)="updateCharacterImage(character.name, $event)" />
+            <div class="character-title-wrap">
+              <input
+                class="character-name-input"
+                [ngModel]="characterNameValue(character.name)"
+                (ngModelChange)="onCharacterNameInput(character.name, $event)"
+                (blur)="commitCharacterName(character.name)"
+                (keydown.enter)="$event.preventDefault(); commitCharacterName(character.name)"
+                placeholder="Character name"
+              />
+            </div>
+          </div>
+        <div class="character-actions">
+          <button class="outline" (click)="toggleCharacterDetails(character.name)">...</button>
+          <span class="character-edit-hint">Tap photo to change picture</span>
+        </div>
+        <div class="character-detail" *ngIf="isCharacterDetailsOpen(character.name)">
+          <label>About (optional)</label>
+          <textarea
+            rows="3"
+            [ngModel]="character.intro || ''"
+            (ngModelChange)="updateCharacterIntro(character.name, $event)"
+            placeholder="Write optional character details..."
+          ></textarea>
+
+          <div class="char-adjust" *ngIf="hasCharacterImageDraft(character.name)">
+            <label class="char-adjust-title">Photo Preview</label>
+            <div class="char-adjust-preview">
+              <img
+                [src]="characterImageDraftSrc(character.name)"
+                [style.transform]="characterImageDraftTransform(character.name)"
+                alt="Character preview"
+              />
+            </div>
+            <label>Zoom</label>
+            <input
+              type="range"
+              min="1"
+              max="2.5"
+              step="0.01"
+              [ngModel]="characterImageDraftZoom(character.name)"
+              (ngModelChange)="updateCharacterImageDraft(character.name, { zoom: $event })"
+            />
+            <label>Move Left / Right</label>
+            <input
+              type="range"
+              min="-50"
+              max="50"
+              step="1"
+              [ngModel]="characterImageDraftOffsetX(character.name)"
+              (ngModelChange)="updateCharacterImageDraft(character.name, { offsetX: $event })"
+            />
+            <label>Move Up / Down</label>
+            <input
+              type="range"
+              min="-50"
+              max="50"
+              step="1"
+              [ngModel]="characterImageDraftOffsetY(character.name)"
+              (ngModelChange)="updateCharacterImageDraft(character.name, { offsetY: $event })"
+            />
+            <div class="char-adjust-actions">
+              <button class="outline" (click)="cancelCharacterImageDraft(character.name)">Cancel Photo</button>
+              <button (click)="applyCharacterImageDraft(character.name)">Apply Photo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<app-modal
+  [visible]="showModal"
+  title="Delete Story"
+  message="This will permanently remove the story. Continue?"
+  (closed)="showModal = false"
+  (confirmed)="deleteStory()"
+></app-modal>
+
+<app-modal
+  [visible]="showAddCharModal"
+  title="Add Character"
+  (closed)="closeAddCharacterModal()"
+  (confirmed)="saveNewCharacter()">
+  <div class="add-char-form">
+    <div class="form-group">
+      <label>Character Image</label>
+      <input id="new-char-image" class="sr-only-input" type="file" accept="image/*" (change)="onCharImage($event)" />
+      <label for="new-char-image" class="char-image-picker" aria-label="Select character image">
+        <div class="char-image-preview">
+          <img
+            *ngIf="newCharImagePreview"
+            [src]="newCharImagePreview"
+            alt="Character image preview"
+            [style.transform]="newCharPreviewTransform"
+          />
+          <span *ngIf="!newCharImagePreview">{{ avatarInitial(newCharName || 'Character') }}</span>
+        </div>
+        <span class="helper-text">Click avatar to upload image</span>
+      </label>
+      <div class="char-image-adjust" *ngIf="newCharImagePreview">
+        <label>Zoom</label>
+        <input type="range" min="1" max="2.5" step="0.01" [(ngModel)]="newCharImageZoom" (ngModelChange)="onNewCharAdjustChange()" />
+        <label>Move Left / Right</label>
+        <input type="range" min="-50" max="50" step="1" [(ngModel)]="newCharImageOffsetX" (ngModelChange)="onNewCharAdjustChange()" />
+        <label>Move Up / Down</label>
+        <input type="range" min="-50" max="50" step="1" [(ngModel)]="newCharImageOffsetY" (ngModelChange)="onNewCharAdjustChange()" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Character Name *</label>
+      <input [(ngModel)]="newCharName" placeholder="Enter character name" />
+    </div>
+    <div class="form-group">
+      <label>Character Intro (Optional)</label>
+      <textarea [(ngModel)]="newCharIntro" placeholder="Brief introduction about the character" rows="3"></textarea>
+    </div>
+  </div>
+</app-modal>
+

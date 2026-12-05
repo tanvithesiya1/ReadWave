@@ -1,0 +1,40 @@
+<a
+  class="story-tile"
+  [class.story-tile--featured]="emphasis === 'featured'"
+  [class.story-tile--compact]="emphasis === 'compact'"
+  [class.story-tile--blue]="tone === 'blue'"
+  [class.story-tile--purple]="tone === 'purple'"
+  [class.story-tile--teal]="tone === 'teal'"
+  [class.story-tile--rose]="tone === 'rose'"
+  [class.story-tile--stretch]="stretch"
+  [routerLink]="destination"
+>
+  <div class="story-tile__media" [style.background-image]="'url(' + cover + ')'">
+    <div class="story-tile__scrim"></div>
+    <div class="story-tile__topline">
+      <span class="story-tile__type">{{ story.type | titlecase }}</span>
+      <span class="story-tile__rating">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.6l2.57 5.21 5.75.84-4.16 4.05.98 5.72L12 16.73l-5.14 2.69.98-5.72-4.16-4.05 5.75-.84L12 3.6z" />
+        </svg>
+        {{ rating }}
+      </span>
+    </div>
+    <div class="story-tile__content">
+      <span class="story-tile__genre">{{ story.genre || 'Storyworld' }}</span>
+      <h3 class="story-tile__title">{{ story.title }}</h3>
+      <p class="story-tile__tagline">{{ tagLine }}</p>
+    </div>
+  </div>
+
+  <div class="story-tile__meta">
+    <div>
+      <p class="story-tile__author">{{ story.author }}</p>
+      <p class="story-tile__description">{{ story.description || 'A story built for late-night reading sessions and repeat visits.' }}</p>
+    </div>
+    <div class="story-tile__stats">
+      <span>{{ readsLabel }}</span>
+      <span>{{ chapterCount }} {{ chapterUnit }}</span>
+    </div>
+  </div>
+</a>

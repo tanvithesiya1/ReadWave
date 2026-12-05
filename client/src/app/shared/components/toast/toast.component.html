@@ -1,0 +1,11 @@
+﻿<div class="toast-stack">
+  <div
+    class="toast"
+    *ngFor="let toast of toastService.toasts()"
+    [class.success]="toast.type === 'success'"
+    [class.error]="toast.type === 'error'"
+    (click)="toastService.remove(toast.id)"
+  >
+    {{ toast.message }}
+  </div>
+</div>

@@ -1,0 +1,195 @@
+﻿<section class="reader" *ngIf="story as s">
+  <div class="reader-header">
+    <button class="btn-back" routerLink="/stories/{{ s._id }}">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+      </svg>
+      Back
+    </button>
+    <h2>{{ s.title }}</h2>
+    <div class="reader-controls">
+      <button class="btn-icon" (click)="setFontSize(fontSize - 1)" [disabled]="fontSize <= 14">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+      <span class="font-size">{{ fontSize }}px</span>
+      <button class="btn-icon" (click)="setFontSize(fontSize + 1)" [disabled]="fontSize >= 28">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="reader-container">
+    <aside class="chapters-sidebar">
+      <h3>Chapters</h3>
+      <div class="chapters-list">
+        <button
+          class="chapter-btn"
+          *ngFor="let chapter of s.chapters; let i = index"
+          [class.active]="i === selectedChapter"
+          (click)="selectChapter(i)"
+        >
+          <span class="chapter-num">{{ i + 1 }}</span>
+          <span class="chapter-title">{{ chapter.title }}</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="reading-area">
+      <article class="chapter-content" [style.font-size.px]="fontSize">
+        <div class="chapter-eyebrow">
+          <span class="chapter-eyebrow__label">Now Reading</span>
+          <span class="chapter-eyebrow__progress">Chapter {{ selectedChapter + 1 }} of {{ s.chapters.length }}</span>
+        </div>
+        <h1>{{ s.chapters[selectedChapter]?.title }}</h1>
+        <div class="chapter-text" *ngIf="!chapterLoading && !chapterLocked">
+          <p>{{ chapterText }}</p>
+        </div>
+        <div class="chapter-text" *ngIf="chapterLoading">
+          <p>Loading chapter...</p>
+        </div>
+        <div class="chapter-text" *ngIf="!chapterLoading && chapterLocked">
+          <div class="locked-panel">
+            <h3>{{ chapterLockReason === 'followers' ? 'Follow to read' : 'Premium chapter' }}</h3>
+            <p *ngIf="chapterLockReason === 'followers'">
+              Follow this author to unlock the chapter.
+            </p>
+            <p *ngIf="chapterLockReason === 'paid'">
+              Unlock this chapter for {{ chapterCost }} coins.
+            </p>
+            <button class="btn-nav" *ngIf="chapterLockReason === 'followers'" (click)="followAuthor()">Follow</button>
+            <button class="btn-nav" *ngIf="chapterLockReason === 'paid' && hasEnoughCoins" (click)="unlockCurrentChapter()">
+              Unlock Now
+            </button>
+            <button class="btn-nav" *ngIf="chapterLockReason === 'paid' && !hasEnoughCoins" disabled>
+              Not enough coins
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="chapter-nav">
+        <button 
+          class="btn-nav" 
+          (click)="selectChapter(selectedChapter - 1)" 
+          [disabled]="selectedChapter === 0"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          Previous
+        </button>
+        <span class="chapter-progress">{{ selectedChapter + 1 }} / {{ s.chapters.length }}</span>
+        <button 
+          class="btn-nav" 
+          (click)="selectChapter(selectedChapter + 1)" 
+          [disabled]="selectedChapter === s.chapters.length - 1"
+        >
+          Next
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <div class="chapter-marks">
+          <div>
+            <p class="chapter-marks__eyebrow">Chapter Marks</p>
+            <h3>{{ s.chapters[selectedChapter]?.title }}</h3>
+          </div>
+          <div class="chapter-marks__actions">
+            <button
+              class="mark-btn"
+              [class.active]="chapterMarks.liked"
+              [disabled]="chapterMarksLoading || !canUseChapterMarks"
+              (click)="toggleChapterLike()"
+            >
+              ♥ <span>{{ chapterMarks.likeCount }}</span>
+            </button>
+            <button
+              class="mark-btn"
+              [class.active]="chapterMarks.bookmarked"
+              [disabled]="chapterMarksLoading || !canUseChapterMarks"
+              (click)="toggleChapterBookmark()"
+            >
+              ⌑ <span>{{ chapterMarks.bookmarkCount }}</span>
+            </button>
+          </div>
+        </div>
+        <h3>Comments</h3>
+        <div class="comment-input-row">
+          <textarea [(ngModel)]="commentText" placeholder="Write a comment..." rows="3"></textarea>
+          <button (click)="addComment()" [disabled]="!commentText.trim()">Post</button>
+        </div>
+        <div class="comments-list">
+          <ng-container
+            *ngTemplateOutlet="commentThread; context: { $implicit: comments, level: 0 }"
+          ></ng-container>
+          <p class="no-comments" *ngIf="!comments.length">No comments yet. Be the first!</p>
+        </div>
+      </div>
+
+      <!-- Recommendations (last chapter only) -->
+      <div class="recommendations" *ngIf="isLastChapter && recommended.length">
+        <h3>You might also like</h3>
+        <div class="rec-grid">
+          <a class="rec-card" *ngFor="let rec of recommended" [routerLink]="['/stories', rec._id]">
+            <div class="rec-cover" [style.background-image]="'url(' + coverUrl(rec) + ')'"></div>
+            <div class="rec-info">
+              <span class="rec-type">{{ rec.type }}</span>
+              <h4>{{ rec.title }}</h4>
+              <p>{{ rec.author }}</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<ng-template #commentThread let-items let-level="level">
+  <div
+    class="comment-item"
+    *ngFor="let comment of items; trackBy: commentTrackBy"
+    [class.comment-item--reply]="level > 0"
+  >
+    <div class="comment-avatar" [class.has-photo]="!!commentPhotoUrl(comment.user.photo)">
+      <img
+        *ngIf="commentPhotoUrl(comment.user.photo)"
+        [src]="commentPhotoUrl(comment.user.photo)"
+        [alt]="comment.user.name"
+      />
+      <span *ngIf="!commentPhotoUrl(comment.user.photo)">{{ commentInitial(comment.user.name) }}</span>
+    </div>
+    <div class="comment-body">
+      <div class="comment-meta">
+        <span class="comment-author">{{ comment.user.name }}</span>
+        <span class="comment-badge" *ngIf="isStoryAuthorComment(comment)">Author</span>
+        <span class="comment-time">{{ comment.createdAt | date:'mediumDate' }}</span>
+      </div>
+      <p class="comment-text">{{ comment.content }}</p>
+      <div class="comment-actions">
+        <button class="comment-action" type="button" (click)="toggleCommentLike(comment)">
+          {{ comment.likedByViewer ? 'Liked' : 'Like' }} <span>{{ comment.likeCount }}</span>
+        </button>
+        <button class="comment-action" type="button" (click)="toggleReplyBox(comment._id)">
+          Reply <span *ngIf="nestedReplyCount(comment)">{{ nestedReplyCount(comment) }}</span>
+        </button>
+      </div>
+      <div class="comment-reply-box" *ngIf="isReplyingTo(comment._id)">
+        <textarea [(ngModel)]="replyDrafts[comment._id]" placeholder="Write a reply..." rows="2"></textarea>
+        <button (click)="submitReply(comment)" [disabled]="!(replyDrafts[comment._id] || '').trim()">Reply</button>
+      </div>
+      <div class="comment-replies" *ngIf="comment.replies?.length">
+        <ng-container
+          *ngTemplateOutlet="commentThread; context: { $implicit: comment.replies, level: level + 1 }"
+        ></ng-container>
+      </div>
+    </div>
+  </div>
+</ng-template>

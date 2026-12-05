@@ -1,0 +1,172 @@
+<section class="browse-page">
+  <div class="browse-head" *ngIf="mode !== 'author'">
+    <a routerLink="/discover" class="browse-back">&larr; Back to Discover</a>
+    <p class="browse-kicker">Browse Collection</p>
+    <h1>{{ title }}</h1>
+    <p class="browse-subtitle">{{ subtitle }}</p>
+  </div>
+
+  <section class="author-hero" *ngIf="mode === 'author'">
+    <a routerLink="/discover" class="browse-back">&larr; Back to Discover</a>
+    <div class="author-hero-grid">
+      <div class="author-portrait">
+        <img *ngIf="authorPhotoUrl()" [src]="authorPhotoUrl()" [alt]="title" class="author-photo" />
+        <div *ngIf="!authorPhotoUrl()" class="author-badge">{{ initials(title) }}</div>
+      </div>
+      <div class="author-copy">
+        <div class="author-header">
+          <div>
+            <p class="browse-kicker">{{ profileKicker }}</p>
+            <h1>{{ title }}</h1>
+            <p class="browse-subtitle">{{ profileSubtitle }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="author-follow-btn"
+            *ngIf="authorProfile"
+            [class.author-follow-btn--active]="isFollowingAuthor"
+            [disabled]="isOwnAuthorProfile || isUpdatingFollow"
+            (click)="toggleFollow()"
+          >
+            {{ followButtonLabel() }}
+          </button>
+        </div>
+
+        <div class="author-social" *ngIf="authorProfile">
+          <button type="button" class="author-stat author-stat--interactive" *ngIf="authorProfile" (click)="openFollowList('followers')">
+            <strong>{{ followerCount }}</strong>
+            <span>Followers</span>
+          </button>
+          <button type="button" class="author-stat author-stat--interactive" *ngIf="authorProfile" (click)="openFollowList('following')">
+            <strong>{{ followingCount }}</strong>
+            <span>Following</span>
+          </button>
+        </div>
+
+        <div class="author-summary" *ngIf="hasPublishedStories">
+          <div class="author-summary-card">
+            <span class="author-summary-label">Library</span>
+            <div class="author-summary-metrics">
+              <div class="author-metric">
+                <strong>{{ storyCount() }}</strong>
+                <span>Total Works</span>
+              </div>
+              <div class="author-metric">
+                <strong>{{ totalViews() }}</strong>
+                <span>Total Views</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="author-summary-card author-summary-card--compact">
+            <span class="author-summary-label">Formats</span>
+            <div class="author-format-chips">
+              <button
+                type="button"
+                class="author-format-chip"
+                [class.author-format-chip--active]="isTypeFilterActive('novel')"
+                (click)="setTypeFilter('novel')"
+              >
+                <strong>{{ storyCount('novel') }}</strong>
+                <span>Novels</span>
+              </button>
+              <button
+                type="button"
+                class="author-format-chip"
+                [class.author-format-chip--active]="isTypeFilterActive('chat')"
+                (click)="setTypeFilter('chat')"
+              >
+                <strong>{{ storyCount('chat') }}</strong>
+                <span>Chat</span>
+              </button>
+              <button
+                type="button"
+                class="author-format-chip"
+                [class.author-format-chip--active]="isTypeFilterActive('audio')"
+                (click)="setTypeFilter('audio')"
+              >
+                <strong>{{ storyCount('audio') }}</strong>
+                <span>Audio</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="browse-state" *ngIf="isLoading">Loading stories...</div>
+  <div class="browse-state" *ngIf="!isLoading && !stories.length">{{ mode === 'author' ? authorEmptyMessage : emptyMessage }}</div>
+
+  <div class="works-head" *ngIf="!isLoading && filteredStories.length && mode === 'author' && hasPublishedStories">
+    <h2>{{ worksHeading() }}</h2>
+    <button
+      type="button"
+      class="works-reset"
+      *ngIf="activeTypeFilter !== 'all'"
+      (click)="setTypeFilter('all')"
+    >
+      Show all
+    </button>
+  </div>
+
+  <div class="browse-state" *ngIf="!isLoading && stories.length && !filteredStories.length">
+    No {{ activeTypeFilter }} stories found for this author.
+  </div>
+
+  <div class="browse-grid" *ngIf="!isLoading && filteredStories.length">
+    <a class="browse-card" *ngFor="let story of filteredStories" [routerLink]="['/stories', story._id]">
+      <div class="browse-cover" [style.background-image]="coverBackground(story)">
+        <span class="browse-type">{{ storyTypeLabel(story.type) }}</span>
+      </div>
+      <div class="browse-copy">
+        <p class="browse-genre">{{ story.genre }}</p>
+        <h2>{{ story.title }}</h2>
+        <p class="browse-author">{{ story.author }}</p>
+        <p class="browse-desc">{{ story.description }}</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<div class="follow-list-backdrop" *ngIf="followListMode" (click)="closeFollowList()">
+  <article class="follow-list-modal" (click)="$event.stopPropagation()">
+    <div class="follow-list-header">
+      <div>
+        <h2>{{ followListTitle() }}</h2>
+        <p class="browse-subtitle">See the people connected to this author.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeFollowList()">X</button>
+    </div>
+
+    <div class="follow-list-empty" *ngIf="!activeFollowList().length">
+      <p>No {{ followListMode }} yet.</p>
+    </div>
+
+    <div class="follow-list" *ngIf="activeFollowList().length">
+      <div class="follow-user" *ngFor="let person of activeFollowList()">
+        <button type="button" class="follow-user__link" (click)="openUserPage(person)">
+          <img *ngIf="person.photo" [src]="followEntryPhoto(person)" [alt]="person.name" class="follow-user__avatar" />
+          <div *ngIf="!person.photo" class="follow-user__avatar follow-user__avatar--fallback">
+            {{ initials(person.name) }}
+          </div>
+          <div class="follow-user__copy">
+            <strong>{{ person.name }}</strong>
+            <span>{{ person.email }}</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="follow-user__action"
+          [class.follow-user__action--active]="isFollowingEntry(person)"
+          [disabled]="isOwnFollowEntry(person) || isFollowPending(person)"
+          (click)="toggleFollowEntry(person, $event)"
+        >
+          {{ followEntryActionLabel(person) }}
+        </button>
+      </div>
+    </div>
+  </article>
+</div>

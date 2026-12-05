@@ -1,0 +1,664 @@
+{
+  "users": [
+    {
+      "name": "Anika Mishra (Admin)",
+      "email": "anikamishra@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "admin",
+      "photo": "/uploads/1774451108044-download-(12).jpeg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0eea",
+        "69ba2dd76f581592f3be0ee7"
+      ],
+      "coins": 116,
+      "readingHistory": [
+        {
+          "story": "69ba2dd76f581592f3be0ee6",
+          "lastChapter": 1,
+          "lastRead": "2026-03-25T19:36:06.758Z"
+        },
+        {
+          "story": "69ba2dd76f581592f3be0ee5",
+          "lastChapter": 1,
+          "lastRead": "2026-03-28T08:04:07.169Z"
+        },
+        {
+          "story": "69ba2dd76f581592f3be0eec",
+          "lastChapter": 1,
+          "lastRead": "2026-03-25T19:57:17.130Z"
+        }
+      ],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.631Z",
+      "updatedAt": "2026-03-28T08:04:07.187Z"
+    },
+    {
+      "name": "Aria Basu",
+      "email": "ariabasu@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "user",
+      "photo": "/uploads/1774451732698-Versatile-Medium-Haircuts-with-Layers-for-Every-Hair-Type.jpeg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0ee4"
+      ],
+      "coins": 119,
+      "readingHistory": [],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.673Z",
+      "updatedAt": "2026-03-27T20:24:14.822Z"
+    },
+    {
+      "name": "Zara Malik",
+      "email": "zaramalik@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "user",
+      "photo": "/uploads/1774451693031-download-(13).jpeg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0ee8"
+      ],
+      "coins": 105,
+      "readingHistory": [],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.673Z",
+      "updatedAt": "2026-03-27T20:37:11.469Z"
+    },
+    {
+      "name": "Nityam Shastri",
+      "email": "nityamshastri@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "user",
+      "photo": "/uploads/1774451566751-download-(11).jpeg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0ee7"
+      ],
+      "coins": 95,
+      "readingHistory": [
+        {
+          "story": "69ba2dd76f581592f3be0ee6",
+          "lastChapter": 1,
+          "lastRead": "2026-03-26T09:53:26.070Z"
+        }
+      ],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.673Z",
+      "updatedAt": "2026-03-27T15:00:35.681Z"
+    },
+    {
+      "name": "Ethan Mehta",
+      "email": "ethanmehta@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "user",
+      "photo": "/uploads/1774451500547-2.jpeg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0ee5"
+      ],
+      "coins": 100,
+      "readingHistory": [],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.673Z",
+      "updatedAt": "2026-03-27T14:52:57.746Z"
+    },
+    {
+      "name": "Niya Sharma",
+      "email": "niyasharma@readwave.com",
+      "password": "$2a$10$mk8QhPAo76D5lwF4MlRs6Ovll9mnfVzeekR94M0e4c88rqibV5ZAW",
+      "role": "user",
+      "photo": "/uploads/1774450749672-1.jpg",
+      "bookmarks": [
+        "69ba2dd76f581592f3be0ee6"
+      ],
+      "coins": 100,
+      "readingHistory": [],
+      "isPremium": false,
+      "createdAt": "2026-03-18T04:45:10.673Z",
+      "updatedAt": "2026-03-27T15:00:29.286Z"
+    },
+    {
+      "name": "Aanya Tiwari",
+      "email": "aanyatiwari@readwave.com",
+      "password": "$2a$10$Wx5TpXuUnhMnrgUaEP6drOVPpkDMiD/Qt3yuxPw2KASqAIBLq7I9S",
+      "role": "user",
+      "photo": "/uploads/1774501603032-Beautiful-girl.jpeg",
+      "bookmarks": [],
+      "coins": 100,
+      "readingHistory": [],
+      "isPremium": false,
+      "createdAt": "2026-03-26T05:06:43.229Z",
+      "updatedAt": "2026-03-26T05:06:43.229Z"
+    }
+  ],
+  "stories": [
+    {
+      "title": "Ember Court",
+      "author": "Anika Mishra (Admin)",
+      "authorEmail": "anikamishra@readwave.com",
+      "description": "Political intrigue in a kingdom where fire is currency.",
+      "genre": "Fantasy",
+      "coverImage": "/uploads/1774443879756-12.jpeg",
+      "type": "novel",
+      "chapters": [
+        {
+          "title": "Chapter 1: The Throne Room",
+          "content": "Every noble in the Ember Court carried a flame — a literal one, sealed in glass.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        },
+        {
+          "title": "Chapter 2: The Debt",
+          "content": "Lord Caen owed three flames to the crown, and the crown had come to collect.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [
+        "anikamishra@readwave.com"
+      ],
+      "views": 17,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.024Z",
+      "updatedAt": "2026-03-28T08:05:57.659Z"
+    },
+    {
+      "title": "The Last Signal",
+      "author": "ReadWave Admin",
+      "authorEmail": "anikamishra@readwave.com",
+      "description": "A lone astronaut receives a distress signal from a dead planet.",
+      "genre": "Sci-Fi",
+      "coverImage": "/uploads/1774443893695-download-(2).jpeg",
+      "type": "novel",
+      "chapters": [
+        {
+          "title": "Chapter 1: Static",
+          "content": "The signal came at 0300 hours, cutting through the silence of deep space like a blade.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        },
+        {
+          "title": "Chapter 2: Origin",
+          "content": "The coordinates pointed to a planet that had been declared lifeless for two centuries.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [],
+      "views": 4,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.024Z",
+      "updatedAt": "2026-03-28T05:59:47.515Z"
+    },
+    {
+      "title": "Voices in the Static",
+      "author": "Ethan Mehta",
+      "authorEmail": "ethanmehta@readwave.com",
+      "description": "An audio drama about a radio host who starts receiving calls from the future.",
+      "genre": "Mystery",
+      "coverImage": "/uploads/1774450534001-siyah-evren-_-beyza-aksoy.jpeg",
+      "type": "audio",
+      "chapters": [
+        {
+          "title": "Episode 1: First Call",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774643707781-Best-Bansuri-Ringtone-Radhe-Krishna-Ringtone-Radhe-Krishna-Bhakti-Ringtone-2025-#new-#ringtone---SB-Ringtone.mp3"
+        },
+        {
+          "title": "Episode 2: The Date",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774643720900-Namami-Shamishan-#namamishamishan---Yt-Mixer-Assam.mp3"
+        },
+        {
+          "title": "Episode 3: Feedback Loop",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774643728670-New-Ringtone-Mp3-Ringtone-Ringtone-Caller-Tune-No-Copyright-Attitude-Ringtone---S-Lofi.mp3"
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      "likes": [],
+      "views": 22,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-28T05:45:38.690Z"
+    },
+    {
+      "title": "Ibadat",
+      "author": "Nadia Reem",
+      "authorEmail": "niyasharma@readwave.com",
+      "description": "A spiritual journey told through late-night conversations.",
+      "genre": "Romance",
+      "coverImage": "/uploads/1774450700168-ðº-Grace-in-Bloom-_-Watercolor-Portrait-Art-ðº-A-soft-semi-realistic-watercolor-portrait-inspired-by.jpeg",
+      "type": "chat",
+      "chapters": [
+        {
+          "title": "Night 1",
+          "content": "[{\"sender\":\"Noor\",\"message\":\"Do you ever pray for someone you have never met?\"},{\"sender\":\"Zain\",\"message\":\"Every night. Is that strange?\"},{\"sender\":\"Noor\",\"message\":\"No. I think that is the purest kind of love.\"}]",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [
+        {
+          "name": "Noor",
+          "image": "",
+          "intro": "",
+          "side": "left"
+        },
+        {
+          "name": "Zain",
+          "image": "",
+          "intro": "",
+          "side": "left"
+        }
+      ],
+      "audioUrl": "",
+      "likes": [
+        "anikamishra@readwave.com"
+      ],
+      "views": 14,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-28T05:49:42.397Z"
+    },
+    {
+      "title": "Signal Lost",
+      "author": "Zara Malik",
+      "authorEmail": "zaramalik@readwave.com",
+      "description": "Survivors of a blackout communicate through a dying chat app.",
+      "genre": "Mystery",
+      "coverImage": "/uploads/1774444032897-download-(7).jpeg",
+      "type": "chat",
+      "chapters": [
+        {
+          "title": "Day 1",
+          "content": "[{\"sender\":\"Zara\",\"message\":\"Is anyone still connected?\"},{\"sender\":\"Rafi\",\"message\":\"Barely. My battery is at 4%.\"},{\"sender\":\"Zara\",\"message\":\"The grid has been down for 6 hours. Something is wrong.\"},{\"sender\":\"Rafi\",\"message\":\"I know. I saw them take the engineers.\"}]",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [
+        {
+          "name": "Zara",
+          "image": "",
+          "intro": "",
+          "side": "left"
+        },
+        {
+          "name": "Rafi",
+          "image": "",
+          "intro": "",
+          "side": "left"
+        }
+      ],
+      "audioUrl": "",
+      "likes": [],
+      "views": 4,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-28T06:00:23.025Z"
+    },
+    {
+      "title": "The Glass Cartographer",
+      "author": "Luca Ferri",
+      "authorEmail": "nityamshastri@readwave.com",
+      "description": "A mapmaker who draws places that do not exist — until they do.",
+      "genre": "Fantasy",
+      "coverImage": "/uploads/1774444153469-download-(8).jpeg",
+      "type": "novel",
+      "chapters": [
+        {
+          "title": "Chapter 1: The First Map",
+          "content": "Luca drew the city of Verano on a blank page. Three weeks later, it appeared on the coast.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        },
+        {
+          "title": "Chapter 2: Consequences",
+          "content": "The people of Verano had no memory of not existing. That was the terrifying part.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [
+        "anikamishra@readwave.com"
+      ],
+      "views": 40,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-27T17:25:42.003Z"
+    },
+    {
+      "title": "Echoes of Karachi",
+      "author": "Zara Malik",
+      "authorEmail": "zaramalik@readwave.com",
+      "description": "A sound artist captures the vanishing soundscapes of an old city.",
+      "genre": "Adventure",
+      "coverImage": "/uploads/1774444022948-download-(6).jpeg",
+      "type": "audio",
+      "chapters": [
+        {
+          "title": "Episode 1: The Old Market",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774643882330-Best-Bansuri-Ringtone-Radhe-Krishna-Ringtone-Radhe-Krishna-Bhakti-Ringtone-2025-#new-#ringtone---SB-Ringtone.mp3"
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+      "likes": [],
+      "views": 9,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-28T06:01:04.544Z"
+    },
+    {
+      "title": "Desert Frequency",
+      "author": "Niya Sharma",
+      "authorEmail": "niyasharma@readwave.com",
+      "description": "A Bedouin storyteller records ancient tales before they are lost forever.",
+      "genre": "Adventure",
+      "coverImage": "/uploads/1774450566485-Wattpad-nickname_-Algoritmalar_.jpeg",
+      "type": "audio",
+      "chapters": [
+        {
+          "title": "Episode 1: The Oasis",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774643790510-Namami-Shamishan-#namamishamishan---Yt-Mixer-Assam.mp3"
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+      "likes": [],
+      "views": 21,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-27T20:36:50.560Z"
+    },
+    {
+      "title": "Midnight Texts",
+      "author": "Aria Basu",
+      "authorEmail": "ariabasu@readwave.com",
+      "description": "Two strangers connected by a wrong number unravel a city-wide mystery.",
+      "genre": "Mystery",
+      "coverImage": "/uploads/1774443983809-download-(5).jpeg",
+      "type": "chat",
+      "chapters": [
+        {
+          "title": "Thread 1",
+          "content": "[{\"sender\":\"Mira\",\"message\":\"You sent me a photo of a crime scene. Who are you?\"},{\"sender\":\"Kai\",\"message\":\"Wrong number. Delete it. Please.\"},{\"sender\":\"Mira\",\"message\":\"I already saw it. What is going on?\"},{\"sender\":\"Kai\",\"message\":\"Meet me at the old pier. Come alone.\"}]",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [
+        {
+          "name": "Mira",
+          "image": "",
+          "intro": "",
+          "side": "right"
+        },
+        {
+          "name": "Kai",
+          "image": "",
+          "intro": "",
+          "side": "left"
+        }
+      ],
+      "audioUrl": "",
+      "likes": [
+        "anikamishra@readwave.com"
+      ],
+      "views": 43,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-28T08:07:26.054Z"
+    },
+    {
+      "title": "Iron Meridian",
+      "author": "Ethan Cole",
+      "authorEmail": "ethanmehta@readwave.com",
+      "description": "A war veteran discovers his memories were manufactured.",
+      "genre": "Sci-Fi",
+      "coverImage": "/uploads/1774450504712-download-(10).jpeg",
+      "type": "novel",
+      "chapters": [
+        {
+          "title": "Chapter 1: Discharge",
+          "content": "The war ended on a Tuesday. By Wednesday, Marcus could not remember why it started.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        },
+        {
+          "title": "Chapter 2: The Gap",
+          "content": "Three years of service, and not a single face he could name. The doctors called it trauma.",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [],
+      "views": 2,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-27T20:37:39.972Z"
+    },
+    {
+      "title": "Hollow Seasons",
+      "author": "Aria Basu",
+      "authorEmail": "ariabasu@readwave.com",
+      "description": "A girl who can feel the emotions of trees navigates a dying forest.",
+      "genre": "Fantasy",
+      "coverImage": "/uploads/1774443972278-download-(3).jpeg",
+      "type": "novel",
+      "chapters": [
+        {
+          "title": "Chapter 1: Root Memory",
+          "content": "hello",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        },
+        {
+          "title": "Chapter 2: The Blight",
+          "content": "hello",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": ""
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [],
+      "views": 23,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-18T04:45:11.025Z",
+      "updatedAt": "2026-03-27T16:56:30.513Z"
+    },
+    {
+      "title": "Broken",
+      "author": "Aria Basu",
+      "authorEmail": "ariabasu@readwave.com",
+      "description": "Story about two broken hearts",
+      "genre": "Romance",
+      "coverImage": "/uploads/1774642231951-download-(4).jpeg",
+      "type": "audio",
+      "chapters": [
+        {
+          "title": "Episode 1",
+          "content": "",
+          "isPremium": false,
+          "coins": 0,
+          "audioUrl": "/uploads/1774642917372-Namami-Shamishan-#namamishamishan---Yt-Mixer-Assam.mp3"
+        }
+      ],
+      "chatCharacters": [],
+      "audioUrl": "",
+      "likes": [
+        "ariabasu@readwave.com"
+      ],
+      "views": 31,
+      "status": "completed",
+      "tags": [],
+      "rating": 0,
+      "totalRatings": 0,
+      "isPremium": false,
+      "featured": false,
+      "trending": false,
+      "createdAt": "2026-03-27T20:10:31.981Z",
+      "updatedAt": "2026-03-27T20:33:38.365Z"
+    }
+  ],
+  "comments": [
+    {
+      "userEmail": "ariabasu@readwave.com",
+      "storyTitle": "The Last Signal",
+      "content": "The opening line gave me chills. Incredible start!",
+      "createdAt": "2026-03-18T04:45:11.613Z"
+    },
+    {
+      "userEmail": "ethanmehta@readwave.com",
+      "storyTitle": "Hollow Seasons",
+      "content": "Mira is such a unique character. Love the concept.",
+      "createdAt": "2026-03-18T04:45:11.613Z"
+    },
+    {
+      "userEmail": "nityamshastri@readwave.com",
+      "storyTitle": "Ibadat",
+      "content": "Ibadat touched my heart. Beautiful writing.",
+      "createdAt": "2026-03-18T04:45:11.613Z"
+    },
+    {
+      "userEmail": "niyasharma@readwave.com",
+      "storyTitle": "Iron Meridian",
+      "content": "The memory loss angle is so well done.",
+      "createdAt": "2026-03-18T04:45:11.613Z"
+    },
+    {
+      "userEmail": "zaramalik@readwave.com",
+      "storyTitle": "The Glass Cartographer",
+      "content": "The Glass Cartographer is pure magic.",
+      "createdAt": "2026-03-18T04:45:11.614Z"
+    },
+    {
+      "userEmail": "ariabasu@readwave.com",
+      "storyTitle": "Ember Court",
+      "content": "Ember Court world-building is next level.",
+      "createdAt": "2026-03-18T04:45:11.614Z"
+    },
+    {
+      "userEmail": "ethanmehta@readwave.com",
+      "storyTitle": "Signal Lost",
+      "content": "Signal Lost kept me on edge the whole time.",
+      "createdAt": "2026-03-18T04:45:11.614Z"
+    },
+    {
+      "userEmail": "ariabasu@readwave.com",
+      "storyTitle": "Midnight Texts",
+      "content": "it was a great book",
+      "createdAt": "2026-03-27T16:28:04.944Z"
+    },
+    {
+      "userEmail": "ariabasu@readwave.com",
+      "storyTitle": "The Glass Cartographer",
+      "content": "ya",
+      "createdAt": "2026-03-27T16:56:25.457Z"
+    },
+    {
+      "userEmail": "ariabasu@readwave.com",
+      "storyTitle": "Hollow Seasons",
+      "content": "ya",
+      "createdAt": "2026-03-27T16:56:56.572Z"
+    }
+  ]
+}

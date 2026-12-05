@@ -1,0 +1,25 @@
+<section
+  class="section-row"
+  [class.section-row--glass]="tone === 'rose'"
+  [style.--section-cover]="sectionCover ? 'url(' + sectionCover + ')' : 'none'"
+>
+  <header class="section-row__header">
+    <div>
+      <span class="section-row__eyebrow" *ngIf="eyebrow">{{ eyebrow }}</span>
+      <h2>{{ title }}</h2>
+      <p *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+    <a [routerLink]="viewAllLink">{{ viewAllLabel }} <span aria-hidden="true">-></span></a>
+  </header>
+
+  <div class="section-row__track">
+    <app-landing-story-card
+      *ngFor="let item of items"
+      [story]="item.story"
+      [cover]="item.cover"
+      [tone]="tone"
+      [emphasis]="emphasis"
+      [destination]="viewAllLink"
+    />
+  </div>
+</section>

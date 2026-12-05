@@ -1,0 +1,8 @@
+﻿<div class="app-shell">
+  <app-navbar *ngIf="auth.isLoggedIn()"></app-navbar>
+  <main class="page-shell" [class.with-nav]="auth.isLoggedIn()" [class.auth-page]="isAuthPage()">
+    <router-outlet></router-outlet>
+  </main>
+  <app-spinner *ngIf="loading.loading()"></app-spinner>
+  <app-toast></app-toast>
+</div>
